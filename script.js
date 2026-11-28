@@ -109,17 +109,9 @@
     return data.cards.filter(function (c) { return c.deck === id; });
   }
 
-  // выбор колоды сверху
+  // индикатор выбранной колоды (вместо списка сверху)
   function renderDeckName() {
-    var sel = $('deck-select');
-    sel.textContent = '';
-    data.decks.forEach(function (k) {
-      var op = document.createElement('option');
-      op.value = k.id;
-      op.textContent = k.name;
-      sel.appendChild(op);
-    });
-    sel.value = activeDeck().id;
+    $('deck-ind-name').textContent = activeDeck().name;
     renderTopProgress();
   }
 
@@ -418,16 +410,17 @@
     var train = name === 'train';
     $('view-train').hidden = !train;
     $('view-deck').hidden = name !== 'deck';
-    $('view-decks').hidden = name !== 'decks';
+    $('view-decks').hidden = name !== 'map';
+    $('deck-indicator').hidden = name === 'map';
     $('tab-train').classList.toggle('active', train);
     $('tab-deck').classList.toggle('active', name === 'deck');
-    $('tab-decks').classList.toggle('active', name === 'decks');
+    $('tab-map').classList.toggle('active', name === 'map');
     editingId = null;
     confirmId = null;
     deckEditId = null;
     deckConfirmId = null;
     if (train) { current = null; renderTrain(); }
-    else if (name === 'decks') { renderDecks(); }
+    else if (name === 'map') { renderDecks(); }
     else { renderList(); }
   }
 
@@ -518,7 +511,7 @@
           q.className = 'deck-q';
           q.textContent = 'Удалить колоду и ' + n + ' ' + plural(n, 'карточку', 'карточки', 'карточек') + '?';
           li.appendChild(q);
-          row2.appendChild(button('Да, удалить', 'btn btn-no', function () { deleteDeck(k.id); }));
+          row2.appendChild(button('Да, удалить', 'btn btn-del', function () { deleteDeck(k.id); }));
           row2.appendChild(button('Отмена', 'btn btn-light', function () {
             deckConfirmId = null;
             renderDecks();
@@ -527,13 +520,13 @@
           if (k.id !== activeDeck().id) {
             row2.appendChild(button('Выбрать', 'btn', function () { setActiveDeck(k.id); }));
           }
-          row2.appendChild(button('Переименовать', 'btn btn-light', function () {
+          row2.appendChild(button('Переименовать', 'btn btn-edit', function () {
             deckEditId = k.id;
             deckConfirmId = null;
             renderDecks();
           }));
           if (data.decks.length > 1) {
-            row2.appendChild(button('Удалить', 'btn btn-no', function () {
+            row2.appendChild(button('Удалить', 'btn btn-del', function () {
               deckConfirmId = k.id;
               deckEditId = null;
               renderDecks();
@@ -973,7 +966,7 @@
         var row2 = document.createElement('div');
         row2.className = 'row';
         if (c.id === confirmId) {
-          row2.appendChild(button('Удалить?', 'btn btn-no', function () {
+          row2.appendChild(button('Удалить?', 'btn btn-del', function () {
             data.cards = data.cards.filter(function (y) { return y.id !== c.id; });
             if (current === c.id) current = null;
             confirmId = null;
@@ -985,12 +978,12 @@
             renderList();
           }));
         } else {
-          row2.appendChild(button('Изменить', 'btn btn-light', function () {
+          row2.appendChild(button('Изменить', 'btn btn-edit', function () {
             editingId = c.id;
             confirmId = null;
             renderList();
           }));
-          row2.appendChild(button('Удалить', 'btn btn-no', function () {
+          row2.appendChild(button('Удалить', 'btn btn-del', function () {
             confirmId = c.id;
             renderList();
           }));
@@ -1081,9 +1074,8 @@
   // ---------- запуск ----------
   $('tab-train').addEventListener('click', function () { showTab('train'); });
   $('tab-deck').addEventListener('click', function () { showTab('deck'); });
-  $('tab-decks').addEventListener('click', function () { showTab('decks'); });
+  $('tab-map').addEventListener('click', function () { showTab('map'); });
   $('deck-form').addEventListener('submit', createDeck);
-  $('deck-select').addEventListener('change', function () { setActiveDeck($('deck-select').value); });
   makeSelect($('in-lang'), LANGS, settings.lastLang);
   makeSelect($('in-pos'), POS, '');
   $('in-word').addEventListener('input', refreshAddHelpers);
@@ -1122,5 +1114,5 @@
   });
 
   renderDeckName();
-  renderTrain();
+  showTab('map');
 })();
