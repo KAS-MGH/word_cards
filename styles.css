@@ -267,6 +267,9 @@ input::placeholder, textarea::placeholder { color: #5E5673; }
 
 /* карта: регионы (спецификация 007) */
 .region { border-radius: 20px; background: #F8F6FC; }
+.region-done { background: #E9E0F7; box-shadow: 0 0 0 2px #B49BE0, 0 4px 14px rgba(155,123,207,0.12); }
+.region-done:hover { background: #E4D9F5; }
+.done-label { display: inline-block; margin-top: 8px; padding: 4px 12px; border-radius: 999px; background: #9B7BCF; color: #2A2438; font-weight: 600; font-size: 0.9rem; }
 .region-active { outline: 2px solid #9B7BCF; outline-offset: 2px; }
 
 /* маркер уровня из 5 частей */

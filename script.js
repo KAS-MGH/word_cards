@@ -501,7 +501,15 @@
       prog.className = 'deck-progress';
       fillProgress(prog, k.id);
       li.appendChild(prog);
-      var mk = document.createElement('div');
+      var allDone = n > 0 && data.cards.every(function (c) { return c.deck !== k.id || c.box >= 4; });
+      if (allDone) {
+        li.classList.add('region-done');
+        var dn = document.createElement('div');
+        dn.className = 'done-label';
+        dn.textContent = '✓ Всё выучено';
+        li.appendChild(dn);
+      }
+      var mk =document.createElement('div');
       mk.className = 'markers';
       data.cards.forEach(function (c) {
         if (c.deck === k.id) mk.appendChild(makeMarker(c.box, 18, c.word));
