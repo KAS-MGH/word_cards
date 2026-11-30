@@ -412,7 +412,7 @@
     $('view-deck').hidden = name !== 'deck';
     $('view-decks').hidden = name !== 'map';
     $('deck-indicator').hidden = name === 'map';
-    $('app-title').textContent = name === 'map' ? 'Колода' : 'Карточки слов';
+    $('app-title').textContent = name === 'map' ? 'Колода' : (train ? 'Тренировка' : 'Карточки слов');
     $('tab-train').classList.toggle('active', train);
     $('tab-deck').classList.toggle('active', name === 'deck');
     $('tab-map').classList.toggle('active', name === 'map');
@@ -449,7 +449,24 @@
     return dup ? 'Такая колода уже есть' : '';
   }
 
+  function renderLegend() {
+    var lg = $('legend');
+    lg.textContent = '';
+    [0, 1, 2, 3, 4, 5].forEach(function (n) {
+      var it = document.createElement('span');
+      it.className = 'legend-item';
+      it.appendChild(makeMarker(n, 22));
+      it.appendChild(document.createTextNode(String(n)));
+      lg.appendChild(it);
+    });
+    var t = document.createElement('span');
+    t.className = 'small';
+    t.textContent = 'Показатели уровня заучивания слов';
+    lg.appendChild(t);
+  }
+
   function renderDecks() {
+
     var list = $('deck-list');
     list.textContent = '';
     data.decks.forEach(function (k) {
@@ -651,6 +668,7 @@
   }
 
   function renderTrain() {
+    if (animating) return;
     $('btn-dir').textContent = settings.reverse ? 'Перевод → слово' : 'Слово → перевод';
     renderTagBars();
     var empty = deckCards().length === 0;
@@ -714,7 +732,10 @@
     $('card-pos').textContent = wordVisible ? pos : '';
     $('card-tr').hidden = !(wordVisible && tr);
     $('card-pos').hidden = !(wordVisible && pos);
-    $('card-level').textContent = 'Уровень ' + (card.box || 0);
+    var mk = $('card-marker');
+    mk.textContent = '';
+    mk.appendChild(makeMarker(card.box, 32));
+    mk.hidden = !wordVisible;
     $('card-meta').hidden = !wordVisible;
 
     var note = card.note || '';
@@ -727,14 +748,15 @@
   }
 
   function flip() {
-    if (!current) return;
+    if (!current || animating) return;
     flipped = !flipped;
     renderTrain();
   }
 
   function answer(known) {
     var card = findCard(current);
-    if (!card || !flipped) return;
+    if (!card || !flipped || animating) return;
+    var oldBox = card.box || 0;
     sessionQ.shift();
     if (!stats.first.hasOwnProperty(card.id)) {
       stats.first[card.id] = known;
@@ -764,6 +786,24 @@
     if (!repeatMode) card.history.push({ d: today(), ok: known });
     if (card.history.length > 50) card.history = card.history.slice(-50);
     save();
+    var newBox = card.box || 0;
+    if (newBox !== oldBox && !reducedMotion()) {
+      // анимация на маркере этой же карточки, затем следующая карточка
+      animating = true;
+      var mk = $('card-marker');
+      mk.textContent = '';
+      var big = makeMarker(oldBox, 32);
+      mk.appendChild(big);
+      mk.hidden = false;
+      animateMarker(big, oldBox, newBox);
+      setTimeout(function () {
+        animating = false;
+        flipped = false;
+        current = null;
+        renderTrain();
+      }, 1000);
+      return;
+    }
     flipped = false;
     current = null;
     renderTrain();
@@ -784,6 +824,7 @@
   }
 
   function renderList() {
+    renderLegend();
     var list = $('list');
     list.textContent = '';
     renderTagBars();
@@ -907,6 +948,7 @@
         s.textContent = c.translation;
         var head = document.createElement('div');
         head.className = 'item-top';
+        head.appendChild(makeMarker(c.box, 28));
         head.appendChild(b);
         var langLabel = c.lang ? labelOf(LANGS, c.lang) : '';
         if (langLabel) {
@@ -915,10 +957,6 @@
           lc.textContent = langLabel;
           head.appendChild(lc);
         }
-        var lv = document.createElement('span');
-        lv.className = 'chip';
-        lv.textContent = 'Уровень ' + (c.box || 0);
-        head.appendChild(lv);
         if (c.transcription) {
           var trs = document.createElement('span');
           trs.className = 'item-tr';
@@ -994,6 +1032,72 @@
       }
       list.appendChild(li);
     });
+  }
+
+  // ---------- маркер уровня из 5 частей ----------
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var animating = false;
+
+  function reducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function partPath(i) {
+    var a1 = (-90 + i * 72 + 2) * Math.PI / 180, a2 = (-90 + (i + 1) * 72 - 2) * Math.PI / 180;
+    var r = 19, c = 20;
+    var x1 = c + r * Math.cos(a1), y1 = c + r * Math.sin(a1);
+    var x2 = c + r * Math.cos(a2), y2 = c + r * Math.sin(a2);
+    return 'M' + c + ',' + c + ' L' + x1.toFixed(2) + ',' + y1.toFixed(2) +
+      ' A' + r + ',' + r + ' 0 0 1 ' + x2.toFixed(2) + ',' + y2.toFixed(2) + ' Z';
+  }
+
+  function paintMarker(el, box) {
+    var parts = el.querySelectorAll('path');
+    for (var i = 0; i < parts.length; i++) {
+      var on = i < box;
+      parts[i].setAttribute('fill', on ? '#9B7BCF' : '#F8F6FC');
+      parts[i].setAttribute('stroke', on ? '#9B7BCF' : '#C5C0D4');
+    }
+  }
+
+  // size — сторона в px; word — слово для подсказки на карте (необязательно)
+  function makeMarker(box, size, word) {
+    box = Math.max(0, Math.min(5, box || 0));
+    var wrap = document.createElement('span');
+    wrap.className = 'marker';
+    wrap.style.width = size + 'px';
+    wrap.style.height = size + 'px';
+    var label = 'Уровень ' + box + ' из 5';
+    if (word) label = word + ': ' + label;
+    wrap.title = label;
+    wrap.setAttribute('role', 'img');
+    wrap.setAttribute('aria-label', label);
+    var svg = document.createElementNS(SVGNS, 'svg');
+    svg.setAttribute('viewBox', '0 0 40 40');
+    svg.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < 5; i++) {
+      var path = document.createElementNS(SVGNS, 'path');
+      path.setAttribute('d', partPath(i));
+      path.setAttribute('stroke-width', '1');
+      path.setAttribute('stroke-linejoin', 'round');
+      svg.appendChild(path);
+    }
+    wrap.appendChild(svg);
+    paintMarker(wrap, box);
+    return wrap;
+  }
+
+  // увеличивается, меняет заливку и возвращается; всего ~0,5 с
+  function animateMarker(el, from, to) {
+    paintMarker(el, from);
+    el.classList.remove('marker-pop');
+    void el.offsetWidth;
+    el.classList.add('marker-pop');
+    setTimeout(function () {
+      paintMarker(el, to);
+      el.title = 'Уровень ' + to + ' из 5';
+      el.setAttribute('aria-label', el.title);
+    }, 200);
   }
 
   function button(label, cls, onClick) {

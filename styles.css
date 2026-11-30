@@ -62,6 +62,7 @@ input, select, textarea {
   background: #F8F6FC;
   color: inherit;
   cursor: pointer;
+  position: relative;
 }
 .card.back { background: #E4DFF0; }
 .card-label { font-size: 13px; color: #5E5673; }
@@ -267,3 +268,15 @@ input::placeholder, textarea::placeholder { color: #5E5673; }
 /* карта: регионы (спецификация 007) */
 .region { border-radius: 20px; background: #F8F6FC; }
 .region-active { outline: 2px solid #9B7BCF; outline-offset: 2px; }
+
+/* маркер уровня из 5 частей */
+.marker { display: inline-block; flex: none; line-height: 0; }
+.marker svg { width: 100%; height: 100%; display: block; }
+.marker path { transition: fill 0.2s; }
+.marker-pop { animation: marker-pop 0.5s ease-in-out; }
+@keyframes marker-pop { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .marker-pop { animation: none; } }
+.card-marker { position: absolute; top: 10px; left: 10px; line-height: 0; }
+.markers { display: flex; flex-wrap: wrap; gap: 4px; }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 14px 0 20px; color: #4A4260; font-size: 14px; }
+.legend-item { display: inline-flex; align-items: center; gap: 4px; }
