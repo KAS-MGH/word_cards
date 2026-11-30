@@ -412,6 +412,7 @@
     $('view-deck').hidden = name !== 'deck';
     $('view-decks').hidden = name !== 'map';
     $('deck-indicator').hidden = name === 'map';
+    $('app-title').textContent = name === 'map' ? 'Колода' : 'Карточки слов';
     $('tab-train').classList.toggle('active', train);
     $('tab-deck').classList.toggle('active', name === 'deck');
     $('tab-map').classList.toggle('active', name === 'map');
@@ -453,7 +454,7 @@
     list.textContent = '';
     data.decks.forEach(function (k) {
       var li = document.createElement('li');
-      li.className = 'item';
+      li.className = 'item region' + (k.id === activeDeck().id ? ' region-active' : '');
       if (k.id === deckEditId) {
         var inp = document.createElement('input');
         inp.value = k.name;
