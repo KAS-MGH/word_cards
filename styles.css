@@ -280,3 +280,36 @@ input::placeholder, textarea::placeholder { color: #5E5673; }
 .markers { display: flex; flex-wrap: wrap; gap: 4px; }
 .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 14px 0 20px; color: #4A4260; font-size: 14px; }
 .legend-item { display: inline-flex; align-items: center; gap: 4px; }
+
+/* регион нажимается; панель колоды (шаг 3) */
+.region { cursor: pointer; }
+.region:hover { background: #F2EEFA; }
+.region:focus-visible { outline: 2px solid #8E63D8; outline-offset: 2px; }
+.app.wide { max-width: 1100px; }
+.deck-panel {
+  background: #F8F6FC;
+  border: 1px solid #B49BE0;
+  border-radius: 20px;
+  padding: 14px;
+  box-shadow: 0 2px 10px rgba(155, 123, 207, 0.12);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.panel-title { margin: 0 0 4px; font-size: 20px; }
+.panel-words { list-style: none; margin: 8px 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.panel-words li { display: flex; align-items: center; gap: 8px; }
+.panel-words span:not(.marker) { color: #4A4260; }
+.panel-actions { display: flex; flex-direction: column; gap: 8px; }
+.panel-actions .row .btn { flex: 1; }
+@media (min-width: 721px) {
+  #view-decks.panel-open { display: grid; grid-template-columns: 1fr 340px; gap: 16px; align-items: start; }
+  .deck-panel { position: sticky; top: 12px; max-height: calc(100vh - 24px); }
+}
+@media (max-width: 720px) {
+  .deck-panel { position: fixed; left: 8px; right: 8px; bottom: 84px; z-index: 9; max-height: 60vh; }
+  #view-decks.panel-open .map-main { padding-bottom: 62vh; }
+}
+
+.btn-add { background: #E8B84A; border-color: #E8B84A; color: #2A2438; }
+.btn-add:hover:not(:disabled) { background: #F0C565; border-color: #F0C565; }
+.btn-add:active:not(:disabled) { background: #D6A53A; border-color: #D6A53A; }

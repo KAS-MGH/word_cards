@@ -411,6 +411,7 @@
     $('view-train').hidden = !train;
     $('view-deck').hidden = name !== 'deck';
     $('view-decks').hidden = name !== 'map';
+    document.querySelector('.app').classList.toggle('wide', name === 'map');
     $('deck-indicator').hidden = name === 'map';
     $('app-title').textContent = name === 'map' ? 'Колода' : (train ? 'Тренировка' : 'Карточки слов');
     $('tab-train').classList.toggle('active', train);
@@ -465,101 +466,170 @@
     lg.appendChild(t);
   }
 
-  function renderDecks() {
+  var panelOpen = false;     // панель выбранной колоды открыта (только в памяти)
 
+  function renderDecks() {
     var list = $('deck-list');
     list.textContent = '';
+    var act = activeDeck();
     data.decks.forEach(function (k) {
       var li = document.createElement('li');
-      li.className = 'item region' + (k.id === activeDeck().id ? ' region-active' : '');
-      if (k.id === deckEditId) {
-        var inp = document.createElement('input');
-        inp.value = k.name;
-        inp.setAttribute('aria-label', 'Название колоды');
-        var err = document.createElement('p');
-        err.className = 'error';
-        err.hidden = true;
-        var row = document.createElement('div');
-        row.className = 'row';
-        var doSave = function () {
-          var nm = inp.value.trim();
-          var msg = deckNameError(nm, k.id);
-          if (msg) { err.textContent = msg; err.hidden = false; return; }
-          k.name = nm;
-          deckEditId = null;
-          save();
-          renderDeckName();
-          renderDecks();
-        };
-        inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') doSave(); });
-        row.appendChild(button('Сохранить', 'btn', doSave));
-        row.appendChild(button('Отмена', 'btn btn-light', function () {
+      var isAct = k.id === act.id;
+      li.className = 'item region' + (isAct ? ' region-active' : '');
+      li.tabIndex = 0;
+      li.setAttribute('role', 'button');
+      li.setAttribute('aria-label', 'Колода ' + k.name);
+      li.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+      var n = deckCount(k.id);
+      var head = document.createElement('div');
+      head.className = 'item-top';
+      var b = document.createElement('b');
+      b.textContent = k.name;
+      head.appendChild(b);
+      if (isAct) {
+        var ac = document.createElement('span');
+        ac.className = 'chip';
+        ac.textContent = 'Активная';
+        head.appendChild(ac);
+      }
+      var cnt = document.createElement('span');
+      cnt.className = 'chip';
+      cnt.textContent = n + ' ' + plural(n, 'карточка', 'карточки', 'карточек');
+      head.appendChild(cnt);
+      li.appendChild(head);
+      var prog = document.createElement('div');
+      prog.className = 'deck-progress';
+      fillProgress(prog, k.id);
+      li.appendChild(prog);
+      var mk = document.createElement('div');
+      mk.className = 'markers';
+      data.cards.forEach(function (c) {
+        if (c.deck === k.id) mk.appendChild(makeMarker(c.box, 18, c.word));
+      });
+      if (mk.childNodes.length) li.appendChild(mk);
+      li.addEventListener('click', function () { selectRegion(k.id); });
+      li.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectRegion(k.id); }
+      });
+      list.appendChild(li);
+    });
+    renderPanel();
+  }
+
+  // нажатие на регион: колода становится активной, открывается панель; тренировка не начинается
+  function selectRegion(id) {
+    deckEditId = null;
+    deckConfirmId = null;
+    setActiveDeck(id);
+    panelOpen = true;
+    renderDecks();
+  }
+
+  function closePanel() {
+    panelOpen = false;
+    deckEditId = null;
+    deckConfirmId = null;
+    renderDecks();
+  }
+
+  // панель выбранной колоды: справа на десктопе, снизу на телефоне
+  function renderPanel() {
+    var pn = $('deck-panel');
+    pn.textContent = '';
+    $('view-decks').classList.toggle('panel-open', panelOpen);
+    pn.hidden = !panelOpen;
+    if (!panelOpen) return;
+    var k = activeDeck();
+    var n = deckCount(k.id);
+
+    var title = document.createElement('h2');
+    title.className = 'panel-title';
+    title.textContent = k.name;
+    pn.appendChild(title);
+    var prog = document.createElement('div');
+    prog.className = 'deck-progress';
+    fillProgress(prog, k.id);
+    pn.appendChild(prog);
+
+    var words = document.createElement('ul');
+    words.className = 'panel-words';
+    data.cards.forEach(function (c) {
+      if (c.deck !== k.id) return;
+      var li = document.createElement('li');
+      li.appendChild(makeMarker(c.box, 24, c.word));
+      var w = document.createElement('b');
+      w.textContent = c.word;
+      var t = document.createElement('span');
+      t.textContent = c.translation;
+      li.appendChild(w);
+      li.appendChild(t);
+      words.appendChild(li);
+    });
+    if (words.childNodes.length) pn.appendChild(words);
+
+    var box = document.createElement('div');
+    box.className = 'panel-actions';
+    if (deckEditId === k.id) {
+      var inp = document.createElement('input');
+      inp.value = k.name;
+      inp.setAttribute('aria-label', 'Название колоды');
+      var err = document.createElement('p');
+      err.className = 'error';
+      err.hidden = true;
+      var doSave = function () {
+        var nm = inp.value.trim();
+        var msg = deckNameError(nm, k.id);
+        if (msg) { err.textContent = msg; err.hidden = false; return; }
+        k.name = nm;
+        deckEditId = null;
+        save();
+        renderDeckName();
+        renderDecks();
+      };
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') doSave(); });
+      var row = document.createElement('div');
+      row.className = 'row';
+      row.appendChild(button('Сохранить', 'btn', doSave));
+      row.appendChild(button('Отмена', 'btn btn-light', function () { deckEditId = null; renderDecks(); }));
+      box.appendChild(inp);
+      box.appendChild(err);
+      box.appendChild(row);
+    } else if (deckConfirmId === k.id) {
+      var q = document.createElement('p');
+      q.className = 'deck-q';
+      q.textContent = 'Удалить колоду и ' + n + ' ' + plural(n, 'карточку', 'карточки', 'карточек') + '?';
+      var row3 = document.createElement('div');
+      row3.className = 'row';
+      row3.appendChild(button('Да, удалить', 'btn btn-del', function () { deleteDeck(k.id); }));
+      row3.appendChild(button('Отмена', 'btn btn-light', function () { deckConfirmId = null; renderDecks(); }));
+      box.appendChild(q);
+      box.appendChild(row3);
+    } else {
+      box.appendChild(button('Добавить слово', 'btn btn-add',function () {
+        showTab('deck');
+        $('in-word').focus();
+      }));
+      box.appendChild(button('Начать тренировку', 'btn', function () { showTab('train'); }));
+      box.appendChild(button('Редактировать колоду', 'btn btn-edit', function () {
+        deckEditId = k.id;
+        deckConfirmId = null;
+        renderDecks();
+      }));
+      if (data.decks.length > 1) {
+        box.appendChild(button('Удалить колоду', 'btn btn-del', function () {
+          deckConfirmId = k.id;
           deckEditId = null;
           renderDecks();
         }));
-        li.appendChild(inp);
-        li.appendChild(err);
-        li.appendChild(row);
       } else {
-        var n = deckCount(k.id);
-        var head = document.createElement('div');
-        head.className = 'item-top';
-        var b = document.createElement('b');
-        b.textContent = k.name;
-        head.appendChild(b);
-        if (k.id === activeDeck().id) {
-          var act = document.createElement('span');
-          act.className = 'chip';
-          act.textContent = 'Активная';
-          head.appendChild(act);
-        }
-        var cnt = document.createElement('span');
-        cnt.className = 'chip';
-        cnt.textContent = n + ' ' + plural(n, 'карточка', 'карточки', 'карточек');
-        head.appendChild(cnt);
-        li.appendChild(head);
-        var prog = document.createElement('div');
-        prog.className = 'deck-progress';
-        fillProgress(prog, k.id);
-        li.appendChild(prog);
-        var row2 = document.createElement('div');
-        row2.className = 'row';
-        if (k.id === deckConfirmId) {
-          var q = document.createElement('p');
-          q.className = 'deck-q';
-          q.textContent = 'Удалить колоду и ' + n + ' ' + plural(n, 'карточку', 'карточки', 'карточек') + '?';
-          li.appendChild(q);
-          row2.appendChild(button('Да, удалить', 'btn btn-del', function () { deleteDeck(k.id); }));
-          row2.appendChild(button('Отмена', 'btn btn-light', function () {
-            deckConfirmId = null;
-            renderDecks();
-          }));
-        } else {
-          if (k.id !== activeDeck().id) {
-            row2.appendChild(button('Выбрать', 'btn', function () { setActiveDeck(k.id); }));
-          }
-          row2.appendChild(button('Переименовать', 'btn btn-edit', function () {
-            deckEditId = k.id;
-            deckConfirmId = null;
-            renderDecks();
-          }));
-          if (data.decks.length > 1) {
-            row2.appendChild(button('Удалить', 'btn btn-del', function () {
-              deckConfirmId = k.id;
-              deckEditId = null;
-              renderDecks();
-            }));
-          } else {
-            var last = document.createElement('p');
-            last.className = 'small';
-            last.textContent = 'Нужна хотя бы одна колода';
-            row2.appendChild(last);
-          }
-        }
-        li.appendChild(row2);
+        var last = document.createElement('p');
+        last.className = 'small';
+        last.textContent = 'Нужна хотя бы одна колода';
+        box.appendChild(last);
       }
-      list.appendChild(li);
-    });
+      box.appendChild(button('Закрыть', 'btn btn-light', closePanel));
+    }
+    pn.appendChild(box);
   }
 
   function deleteDeck(id) {
@@ -568,6 +638,8 @@
     data.cards = data.cards.filter(function (c) { return c.deck !== id; });
     if (settings.activeDeck === id) { settings.activeDeck = data.decks[0].id; saveSettings(); }
     deckConfirmId = null;
+    deckEditId = null;
+    panelOpen = false;
     resetSession();
     save();
     renderDeckName();

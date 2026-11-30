@@ -84,12 +84,15 @@
     </section>
 
     <section id="view-decks">
-      <form id="deck-form" class="form" autocomplete="off">
-        <input id="deck-in" type="text" placeholder="Название" aria-label="Название колоды">
-        <button type="submit" class="btn">Создать</button>
-        <p id="deck-error" class="error" hidden></p>
-      </form>
-      <ul id="deck-list" class="list"></ul>
+      <div class="map-main">
+        <form id="deck-form" class="form" autocomplete="off">
+          <input id="deck-in" type="text" placeholder="Название" aria-label="Название колоды">
+          <button type="submit" class="btn">Создать</button>
+          <p id="deck-error" class="error" hidden></p>
+        </form>
+        <ul id="deck-list" class="list"></ul>
+      </div>
+      <aside id="deck-panel" class="deck-panel" aria-label="Панель колоды" hidden></aside>
     </section>
 
     <section id="view-deck" hidden>
