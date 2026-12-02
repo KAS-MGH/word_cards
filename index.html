@@ -99,22 +99,22 @@
     <section id="view-deck" hidden>
       <form id="add-form" class="form" autocomplete="off">
         <div class="frow top">
-          <input id="in-word" class="f-word" type="text" placeholder="Слово" aria-label="Слово">
+          <input id="in-word" class="f-word" type="text" maxlength="100" placeholder="Слово" aria-label="Слово">
           <select id="in-lang" aria-label="Язык слова"></select>
           <div class="f-tr">
-            <input id="in-tr" type="text" placeholder="Транскрипция" aria-label="Транскрипция">
+            <input id="in-tr" type="text" maxlength="100" placeholder="Транскрипция" aria-label="Транскрипция">
             <div id="in-sugg" class="sugg" hidden></div>
           </div>
           <select id="in-pos" aria-label="Часть речи"></select>
         </div>
         <div class="frow mid">
-          <input id="in-trans" type="text" placeholder="Перевод" aria-label="Перевод">
+          <input id="in-trans" type="text" maxlength="200" placeholder="Перевод" aria-label="Перевод">
           <div class="fcol">
-            <input id="in-example" type="text" placeholder="Пример (необязательно)" aria-label="Пример">
-            <textarea id="in-note" rows="2" placeholder="Моя заметка (необязательно)" aria-label="Моя заметка"></textarea>
+            <input id="in-example" type="text" maxlength="300" placeholder="Пример (необязательно)" aria-label="Пример">
+            <textarea id="in-note" rows="2" maxlength="1000" placeholder="Моя заметка (необязательно)" aria-label="Моя заметка"></textarea>
           </div>
         </div>
-        <input id="in-tags" type="text" placeholder="Тематики через запятую (необязательно)" aria-label="Теги">
+        <input id="in-tags" type="text" maxlength="200" placeholder="Тематики через запятую (необязательно)" aria-label="Теги">
         <button type="submit" class="btn">Добавить</button>
         <p id="form-error" class="error" hidden></p>
         <p id="form-note" class="form-note" hidden></p>

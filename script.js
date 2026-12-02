@@ -939,12 +939,15 @@
 
       if (c.id === editingId) {
         var w = document.createElement('input');
+        w.maxLength = 100;
         w.value = c.word;
         w.setAttribute('aria-label', 'Слово');
         var t = document.createElement('input');
+        t.maxLength = 200;
         t.value = c.translation;
         t.setAttribute('aria-label', 'Перевод');
         var x = document.createElement('input');
+        x.maxLength = 300;
         x.value = c.example || '';
         x.placeholder = 'Пример (необязательно)';
         x.setAttribute('aria-label', 'Пример');
@@ -952,6 +955,7 @@
         lg.setAttribute('aria-label', 'Язык слова');
         makeSelect(lg, LANGS, c.lang);
         var tn = document.createElement('input');
+        tn.maxLength = 100;
         tn.value = c.transcription || '';
         tn.placeholder = 'Транскрипция';
         tn.setAttribute('aria-label', 'Транскрипция');
@@ -959,11 +963,13 @@
         ps.setAttribute('aria-label', 'Часть речи');
         makeSelect(ps, POS, c.pos);
         var nt2 = document.createElement('textarea');
+        nt2.maxLength = 1000;
         nt2.rows = 2;
         nt2.value = c.note || '';
         nt2.placeholder = 'Моя заметка (необязательно)';
         nt2.setAttribute('aria-label', 'Моя заметка');
         var tg = document.createElement('input');
+        tg.maxLength = 200;
         tg.value = tagsOf(c).join(', ');
         tg.placeholder = 'Тематики через запятую (необязательно)';
         tg.setAttribute('aria-label', 'Теги');
