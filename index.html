@@ -28,7 +28,7 @@
 
     <p id="tts-msg" class="error" role="status" hidden></p>
 
-    <section id="view-train" hidden>
+    <div id="view-train" hidden>
       <button type="button" id="btn-dir" class="btn btn-light dir">Слово → перевод</button>
       <div id="tag-bar-train" class="tag-bar" hidden></div>
       <p id="repeat-label" class="repeat-label" hidden>Повтор сложных</p>
@@ -88,7 +88,7 @@
           <button type="button" id="btn-known" class="btn btn-yes">Знаю</button>
         </div>
       </div>
-    </section>
+    </div>
 
     <section id="view-decks">
       <h2 class="sr-only">Колоды</h2>
@@ -100,7 +100,7 @@
           <p id="deck-error" class="error" hidden></p>
         </form>
         <ul id="deck-list" class="list"></ul>
-        <div id="map-legend" class="legend" aria-label="Легенда"></div>
+        <div id="map-legend" class="legend" role="group" aria-label="Легенда"></div>
       </div>
       <aside id="deck-panel" class="deck-panel" aria-label="Панель колоды" hidden></aside>
     </section>
@@ -144,7 +144,7 @@
         <button type="button" id="btn-reset" class="btn btn-light">Сбросить</button>
       </div>
 
-      <div id="legend" class="legend" aria-label="Легенда"></div>
+      <div id="legend" class="legend" role="group" aria-label="Легенда"></div>
       <div id="tag-bar-deck" class="tag-bar" hidden></div>
 
       <p id="deck-empty" class="hint" hidden>Добавьте первую карточку</p>
