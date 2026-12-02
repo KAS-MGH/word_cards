@@ -796,10 +796,15 @@
       stats = newStats(sessionQ.length);
     }
     // удалённые или выпавшие из выбранной области карточки убираем из очереди
+    var dropped = {};
     sessionQ = sessionQ.filter(function (id) {
       var c = findCard(id);
-      return c && c.deck === activeDeck().id && inScope(c);
+      var ok = c && c.deck === activeDeck().id && inScope(c);
+      if (!ok && !stats.first.hasOwnProperty(id)) dropped[id] = true;
+      return ok;
     });
+    // ещё не отвеченные убранные карточки не считаем в итоге
+    stats.total -= Object.keys(dropped).length;
     var card = sessionQ.length ? findCard(sessionQ[0]) : null;
     var done = !card;
     var summary = done && stats.total > 0;
