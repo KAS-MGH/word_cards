@@ -288,7 +288,7 @@ input::placeholder, textarea::placeholder { color: #5E5673; }
 .region { cursor: pointer; }
 .region:hover { background: #F2EEFA; }
 .region:focus-visible { outline: 2px solid #8E63D8; outline-offset: 2px; }
-.app.wide { max-width: 1100px; }
+.app.wide { max-width: none; }
 .deck-panel {
   background: #F8F6FC;
   border: 1px solid #B49BE0;
@@ -320,3 +320,23 @@ input::placeholder, textarea::placeholder { color: #5E5673; }
 /* мини-карта в тренировке */
 .mini-map { margin: 8px 0 12px; padding: 8px; background: #F8F6FC; border-radius: 12px; box-shadow: 0 2px 8px rgba(155,123,207,0.12); gap: 6px; }
 .marker-current { border-radius: 50%; box-shadow: 0 0 0 2px #F8F6FC, 0 0 0 4px #8E63D8; margin: 2px; }
+
+/* шаг 6: карта на всю ширину (десктоп) и одна колонка (телефон) */
+#deck-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+#deck-list .region { min-width: 0; overflow-wrap: anywhere; }
+.region .markers { margin-top: 8px; }
+@media (max-width: 720px) { #deck-list { grid-template-columns: 1fr; } }
+@media (min-width: 721px) { .app { padding: 16px 24px; } }
+.panel-words li { flex-wrap: wrap; }
+
+/* адаптивная ширина: основная часть занимает всё место рядом с навигацией */
+@media (min-width: 721px) {
+  .app, .app.wide { max-width: none; padding: 16px clamp(16px, 3vw, 48px); }
+  #view-train { max-width: 720px; margin: 0 auto; }
+  #view-deck #list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; }
+  #view-deck #list .item { min-width: 0; }
+}
+/* планшеты: боковая панель уже, чтобы оставалось больше места */
+@media (min-width: 721px) and (max-width: 1024px) { .nav { width: 96px; } .nav-item { padding: 6px 4px; font-size: 12px; } }
+#legend { justify-content: center; text-align: center; }
+.frow.top > select { flex: 1 1 200px; }
