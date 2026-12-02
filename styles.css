@@ -32,7 +32,7 @@ input, select, textarea {
 
 [hidden] { display: none !important; }
 
-.btn, .tab {
+.btn {
   padding: 8px 16px;
   border: 1px solid #9B7BCF;
   background: #8E63D8;
@@ -43,10 +43,6 @@ input, select, textarea {
 .btn-yes { background: #8E63D8; border-color: #8E63D8; }
 .btn-no { background: #E8B84A; border-color: #E8B84A; color: #2A2438; }
 .btn-light { background: #F8F6FC; color: #2A2438; border-color: #E4DFF0; }
-
-.tabs { display: flex; gap: 8px; margin-bottom: 12px; }
-.tab { flex: 1; background: #F8F6FC; color: #2A2438; border-color: #E4DFF0; }
-.tab.active { background: #9B7BCF; color: #2A2438; border-color: #9B7BCF; }
 
 .card {
   display: flex;
@@ -174,7 +170,6 @@ textarea { min-height: 64px; resize: vertical; }
 .deck-name { margin: -6px 0 12px; color: #5E5673; overflow-wrap: anywhere; }
 .deck-q { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .item .row .small { align-self: center; }
-.tab { min-width: 0; padding: 8px; }
 .repeat-label { text-align: center; font-weight: 700; margin: 8px 0; }
 
 .deck-select { width: 100%; margin: 0 0 12px; }
