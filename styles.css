@@ -338,5 +338,5 @@ input::placeholder, textarea::placeholder { color: #5E5673; }
 }
 /* планшеты: боковая панель уже, чтобы оставалось больше места */
 @media (min-width: 721px) and (max-width: 1024px) { .nav { width: 96px; } .nav-item { padding: 6px 4px; font-size: 12px; } }
-#legend { justify-content: center; text-align: center; }
+#legend, #map-legend { justify-content: center; text-align: center; }
 .frow.top > select { flex: 1 1 200px; }

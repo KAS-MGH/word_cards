@@ -464,6 +464,20 @@
     t.className = 'small';
     t.textContent = 'Показатели уровня заучивания слов';
     lg.appendChild(t);
+
+    var ml = $('map-legend');
+    ml.textContent = '';
+    [0, 1, 2, 3, 4, 5].forEach(function (n) {
+      var it = document.createElement('span');
+      it.className = 'legend-item';
+      it.appendChild(makeMarker(n, 22));
+      it.appendChild(document.createTextNode(String(n)));
+      ml.appendChild(it);
+    });
+    var mt = document.createElement('span');
+    mt.className = 'small';
+    mt.textContent = 'Закрашено частей = уровень слова';
+    ml.appendChild(mt);
   }
 
   var panelOpen = false;     // панель выбранной колоды открыта (только в памяти)
