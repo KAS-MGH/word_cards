@@ -316,3 +316,7 @@ input::placeholder, textarea::placeholder { color: #5E5673; }
 .btn-add { background: #E8B84A; border-color: #E8B84A; color: #2A2438; }
 .btn-add:hover:not(:disabled) { background: #F0C565; border-color: #F0C565; }
 .btn-add:active:not(:disabled) { background: #D6A53A; border-color: #D6A53A; }
+
+/* мини-карта в тренировке */
+.mini-map { margin: 8px 0 12px; padding: 8px; background: #F8F6FC; border-radius: 12px; box-shadow: 0 2px 8px rgba(155,123,207,0.12); gap: 6px; }
+.marker-current { border-radius: 50%; box-shadow: 0 0 0 2px #F8F6FC, 0 0 0 4px #8E63D8; margin: 2px; }

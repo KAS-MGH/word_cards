@@ -747,6 +747,20 @@
     flipped = false;
   }
 
+  // мини-карта выбранной колоды: только маркеры, текущее слово — в кольце
+  function renderMiniMap(curId) {
+    var mm = $('mini-map');
+    mm.textContent = '';
+    var id = activeDeck().id;
+    data.cards.forEach(function (c) {
+      if (c.deck !== id) return;
+      var m = makeMarker(c.box, 20);
+      if (c.id === curId) m.classList.add('marker-current');
+      mm.appendChild(m);
+    });
+    mm.hidden = !mm.childNodes.length;
+  }
+
   function renderTrain() {
     if (animating) return;
     $('btn-dir').textContent = settings.reverse ? 'Перевод → слово' : 'Слово → перевод';
@@ -755,6 +769,7 @@
     $('train-empty').hidden = !empty;
     $('repeat-label').hidden = empty || !repeatMode;
     if (empty) {
+      $('mini-map').hidden = true;
       $('train-box').hidden = true;
       $('train-done').hidden = true;
       $('train-summary').hidden = true;
@@ -777,6 +792,7 @@
     $('train-done').hidden = !done || summary;
     $('train-summary').hidden = !summary;
     $('train-box').hidden = done;
+    renderMiniMap(card ? card.id : null);
     if (done) {
       current = null;
       flipped = false;
@@ -866,6 +882,7 @@
     if (!repeatMode) card.history.push({ d: today(), ok: known });
     if (card.history.length > 50) card.history = card.history.slice(-50);
     save();
+    renderMiniMap(card.id);
     var newBox = card.box || 0;
     if (newBox !== oldBox && !reducedMotion()) {
       // анимация на маркере этой же карточки, затем следующая карточка
