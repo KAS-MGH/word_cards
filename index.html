@@ -13,8 +13,14 @@
     <button type="button" id="tab-train" class="nav-item"><svg class="nav-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg><span>Тренировка</span></button>
     <button type="button" id="tab-deck" class="nav-item"><svg class="nav-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="13" height="17" rx="2"/><path d="M8 8h5M8 12h5M20 7v13a1 1 0 0 1-1 1H8"/></svg><span>Карточки</span></button>
   </nav>
-  <main class="app">
+  <div class="app">
+  <header class="site-head">
+    <!-- Сюда можно добавить логотип и название, например:
+         <img class="site-logo" src="images/logo.png" alt="Логотип"> <span class="site-name">Название</span> -->
+    <div class="site-brand"></div>
     <h1 id="app-title">Колода</h1>
+  </header>
+  <main>
     <div id="deck-indicator" class="deck-indicator" hidden>
       <p class="deck-ind-name">Выбрана колода: <b id="deck-ind-name"></b></p>
       <div id="deck-top-progress" class="deck-progress"></div>
@@ -31,7 +37,7 @@
         <p class="hint">На сегодня всё повторено</p>
         <button type="button" id="btn-practice" class="btn">Тренировать всё равно</button>
       </div>
-      <div id="train-summary" class="summary" hidden>
+      <section id="train-summary" class="summary" hidden>
         <h2>Итог сессии</h2>
         <ul class="sum-list">
           <li>Карточек: <b id="sum-total"></b></li>
@@ -55,7 +61,7 @@
           <button type="button" id="btn-repeat" class="btn btn-light" hidden>Повторить сложные</button>
           <button type="button" id="btn-new" class="btn">Новая сессия</button>
         </div>
-      </div>
+      </section>
       <div id="mini-map" class="markers mini-map" role="group" aria-label="Мини-карта колоды" hidden></div>
       <div id="train-box" hidden>
         <button type="button" id="card" class="card" aria-live="polite">
@@ -85,9 +91,11 @@
     </section>
 
     <section id="view-decks">
+      <h2 class="sr-only">Колоды</h2>
       <div class="map-main">
         <form id="deck-form" class="form" autocomplete="off">
-          <input id="deck-in" type="text" placeholder="Название" aria-label="Название колоды">
+          <label for="deck-in" class="sr-only">Название колоды</label>
+          <input id="deck-in" type="text" placeholder="Название">
           <button type="submit" class="btn">Создать</button>
           <p id="deck-error" class="error" hidden></p>
         </form>
@@ -98,31 +106,41 @@
     </section>
 
     <section id="view-deck" hidden>
+      <h2 class="sr-only">Слова колоды</h2>
       <form id="add-form" class="form" autocomplete="off">
         <div class="frow top">
-          <input id="in-word" class="f-word" type="text" maxlength="100" placeholder="Слово" aria-label="Слово">
-          <select id="in-lang" aria-label="Язык слова"></select>
+          <label for="in-word" class="sr-only">Слово</label>
+          <input id="in-word" class="f-word" type="text" maxlength="100" placeholder="Слово">
+          <label for="in-lang" class="sr-only">Язык слова</label>
+          <select id="in-lang"></select>
           <div class="f-tr">
-            <input id="in-tr" type="text" maxlength="100" placeholder="Транскрипция" aria-label="Транскрипция">
+            <label for="in-tr" class="sr-only">Транскрипция</label>
+            <input id="in-tr" type="text" maxlength="100" placeholder="Транскрипция">
             <div id="in-sugg" class="sugg" hidden></div>
           </div>
-          <select id="in-pos" aria-label="Часть речи"></select>
+          <label for="in-pos" class="sr-only">Часть речи</label>
+          <select id="in-pos"></select>
         </div>
         <div class="frow mid">
-          <input id="in-trans" type="text" maxlength="200" placeholder="Перевод" aria-label="Перевод">
+          <label for="in-trans" class="sr-only">Перевод</label>
+          <input id="in-trans" type="text" maxlength="200" placeholder="Перевод">
           <div class="fcol">
-            <input id="in-example" type="text" maxlength="300" placeholder="Пример (необязательно)" aria-label="Пример">
-            <textarea id="in-note" rows="2" maxlength="1000" placeholder="Моя заметка (необязательно)" aria-label="Моя заметка"></textarea>
+            <label for="in-example" class="sr-only">Пример</label>
+            <input id="in-example" type="text" maxlength="300" placeholder="Пример (необязательно)">
+            <label for="in-note" class="sr-only">Моя заметка</label>
+            <textarea id="in-note" rows="2" maxlength="1000" placeholder="Моя заметка (необязательно)"></textarea>
           </div>
         </div>
-        <input id="in-tags" type="text" maxlength="200" placeholder="Тематики через запятую (необязательно)" aria-label="Теги">
+        <label for="in-tags" class="sr-only">Теги</label>
+        <input id="in-tags" type="text" maxlength="200" placeholder="Тематики через запятую (необязательно)">
         <button type="submit" class="btn">Добавить</button>
         <p id="form-error" class="error" hidden></p>
         <p id="form-note" class="form-note" hidden></p>
       </form>
 
       <div class="search-row">
-        <input id="search" type="search" placeholder="Поиск" aria-label="Поиск" autocomplete="off">
+        <label for="search" class="sr-only">Поиск</label>
+        <input id="search" type="search" placeholder="Поиск" autocomplete="off">
         <button type="button" id="btn-reset" class="btn btn-light">Сбросить</button>
       </div>
 
@@ -134,6 +152,11 @@
       <ul id="list" class="list"></ul>
     </section>
   </main>
+  <footer class="site-foot">
+    <!-- Сюда можно добавить информацию о проекте: <p class="site-info">Текст</p> -->
+    <p class="site-info" id="site-info"></p>
+  </footer>
+  </div>
   </div>
   <script src="dict.js"></script>
   <script src="script.js"></script>
