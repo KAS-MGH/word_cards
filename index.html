@@ -8,26 +8,78 @@
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <style type="text/tailwindcss">
     @theme {
+      --color-*: initial;
+      --color-primary: #9C74E3;
+      --color-on-primary: #1A1525;
+      --color-primary-strong: #6A43B5;
+      --color-primary-container: #E9DDFF;
+      --color-on-primary-container: #2A1060;
+      --color-secondary-container: #DDD6EC;
+      --color-on-secondary-container: #2A2438;
+      --color-tertiary-container: #E8B84A;
+      --color-on-tertiary-container: #2A2438;
+      --color-error: #A63D3D;
+      --color-on-error: #F8F6FC;
+      --color-error-container: #F9DEDC;
+      --color-on-error-container: #5F1414;
+      --color-surface: #EFEBF7;
+      --color-surface-container: #F8F6FC;
+      --color-surface-container-high: #E4DFF0;
+      --color-on-surface: #2A2438;
+      --color-on-surface-variant: #4A4260;
+      --color-outline: #7A7290;
+      --color-outline-variant: #CFC7E0;
+      --color-inverse-surface: #1A1525;
+      --color-inverse-on-surface: #EDE9F5;
+
+      --font-sans: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+
+      --text-*: initial;
+      --text-display: 36px;
+      --text-display--line-height: 44px;
+      --text-headline: 24px;
+      --text-headline--line-height: 32px;
+      --text-title: 20px;
+      --text-title--line-height: 28px;
+      --text-body: 16px;
+      --text-body--line-height: 24px;
+      --text-label: 14px;
+      --text-label--line-height: 20px;
+      --text-label-sm: 12px;
+      --text-label-sm--line-height: 16px;
+
+      --radius-*: initial;
+      --radius-xs: 4px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 28px;
+
+      --shadow-*: initial;
+      --shadow-level0: 0 0 #0000;
+      --shadow-level1: 0 1px 3px rgb(106 67 181 / 0.14), 0 1px 2px rgb(106 67 181 / 0.10);
+      --shadow-level2: 0 2px 8px rgb(106 67 181 / 0.16), 0 1px 3px rgb(106 67 181 / 0.10);
+      --shadow-level3: 0 6px 16px rgb(106 67 181 / 0.18), 0 2px 6px rgb(106 67 181 / 0.12);
     }
   </style>
 </head>
-<body>
-  <div class="shell">
-  <nav class="nav" aria-label="Разделы">
-    <button type="button" id="tab-map" class="nav-item active"><svg class="nav-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Карта</span></button>
-    <button type="button" id="tab-train" class="nav-item"><svg class="nav-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg><span>Тренировка</span></button>
-    <button type="button" id="tab-deck" class="nav-item"><svg class="nav-ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="13" height="17" rx="2"/><path d="M8 8h5M8 12h5M20 7v13a1 1 0 0 1-1 1H8"/></svg><span>Карточки</span></button>
+<body class="bg-surface font-sans text-body text-on-surface">
+  <div class="shell flex min-h-screen max-[721px]:flex-col-reverse">
+  <nav class="nav flex gap-2 p-2 bg-inverse-surface text-inverse-on-surface border-inverse-on-surface/20 min-[721px]:flex-col min-[721px]:w-30 min-[721px]:flex-none min-[721px]:sticky min-[721px]:top-0 min-[721px]:self-start min-[721px]:min-h-screen min-[721px]:border-r min-[721px]:max-[1025px]:w-24 max-[721px]:fixed max-[721px]:inset-x-0 max-[721px]:bottom-0 max-[721px]:z-10 max-[721px]:justify-around max-[721px]:border-t max-[721px]:rounded-t-xl max-[721px]:shadow-level3" aria-label="Разделы">
+    <button type="button" id="tab-map" class="nav-item flex flex-col items-center justify-center min-w-11 min-h-11 p-2 rounded-lg text-label cursor-pointer hover:bg-inverse-on-surface/10 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 [&.active]:bg-primary [&.active]:text-on-primary [&.active]:font-semibold min-[721px]:w-full min-[721px]:max-[1025px]:px-0 min-[721px]:max-[1025px]:text-label-sm max-[721px]:flex-1 max-[721px]:min-h-13 active"><svg class="nav-ico flex-none" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Карта</span></button>
+    <button type="button" id="tab-train" class="nav-item flex flex-col items-center justify-center min-w-11 min-h-11 p-2 rounded-lg text-label cursor-pointer hover:bg-inverse-on-surface/10 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 [&.active]:bg-primary [&.active]:text-on-primary [&.active]:font-semibold min-[721px]:w-full min-[721px]:max-[1025px]:px-0 min-[721px]:max-[1025px]:text-label-sm max-[721px]:flex-1 max-[721px]:min-h-13"><svg class="nav-ico flex-none" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg><span>Тренировка</span></button>
+    <button type="button" id="tab-deck" class="nav-item flex flex-col items-center justify-center min-w-11 min-h-11 p-2 rounded-lg text-label cursor-pointer hover:bg-inverse-on-surface/10 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 [&.active]:bg-primary [&.active]:text-on-primary [&.active]:font-semibold min-[721px]:w-full min-[721px]:max-[1025px]:px-0 min-[721px]:max-[1025px]:text-label-sm max-[721px]:flex-1 max-[721px]:min-h-13"><svg class="nav-ico flex-none" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="13" height="17" rx="2"/><path d="M8 8h5M8 12h5M20 7v13a1 1 0 0 1-1 1H8"/></svg><span>Карточки</span></button>
   </nav>
-  <div class="app">
+  <div class="app flex-1 min-w-0 w-full mx-auto max-w-[520px] [&.wide]:max-w-none p-4 bg-surface text-on-surface min-[721px]:max-w-none min-[721px]:px-[clamp(16px,3vw,48px)] max-[721px]:min-h-screen max-[721px]:pb-24">
   <header class="site-head">
     <!-- Сюда можно добавить логотип и название, например:
          <img class="site-logo" src="images/logo.png" alt="Логотип"> <span class="site-name">Название</span> -->
-    <div class="site-brand"></div>
-    <h1 id="app-title">Колода</h1>
+    <div class="site-brand empty:hidden"></div>
+    <h1 id="app-title" class="mt-2 mb-4 text-headline font-bold text-on-surface">Колода</h1>
   </header>
   <main>
-    <div id="deck-indicator" class="deck-indicator" hidden>
-      <p class="deck-ind-name">Выбрана колода: <b id="deck-ind-name"></b></p>
+    <div id="deck-indicator" class="deck-indicator mb-4 px-4 py-2 rounded-md border border-outline-variant bg-surface-container text-on-surface shadow-level1" hidden>
+      <p class="deck-ind-name wrap-anywhere">Выбрана колода: <b id="deck-ind-name"></b></p>
       <div id="deck-top-progress" class="deck-progress"></div>
     </div>
 
@@ -159,7 +211,7 @@
   </main>
   <footer class="site-foot">
     <!-- Сюда можно добавить информацию о проекте: <p class="site-info">Текст</p> -->
-    <p class="site-info" id="site-info"></p>
+    <p class="site-info mt-4 text-center text-label text-on-surface-variant empty:hidden" id="site-info"></p>
   </footer>
   </div>
   </div>
