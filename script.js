@@ -45,6 +45,9 @@
   var SMALL = 'small text-label text-on-surface-variant';
   var ITEM = 'item flex min-w-0 flex-col gap-2 rounded-md border border-outline-variant bg-surface-container p-4 text-on-surface shadow-level1 wrap-anywhere';
   var ROW = 'row flex gap-2';
+  var FIELD = 'w-full min-h-11 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong';
+  var AREA = 'w-full min-h-16 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong resize-y';
+  var ERR = 'error m-0 rounded-sm bg-error-container px-4 py-2 font-semibold text-on-error-container';
   var LEGEND_ITEM = 'legend-item inline-flex items-center gap-2';
 
   // день в формате ГГГГ-ММ-ДД, местное время
@@ -605,10 +608,11 @@
     box.className = 'panel-actions flex flex-col gap-2';
     if (deckEditId === k.id) {
       var inp = document.createElement('input');
+      inp.className = FIELD;
       inp.value = k.name;
       inp.setAttribute('aria-label', 'Название колоды');
       var err = document.createElement('p');
-      err.className = 'error';
+      err.className = ERR;
       err.hidden = true;
       var doSave = function () {
         var nm = inp.value.trim();
@@ -971,43 +975,51 @@
 
       if (c.id === editingId) {
         var w = document.createElement('input');
+        w.className = FIELD + ' f-word min-w-0 flex-[2_1_200px]';
         w.maxLength = 100;
         w.value = c.word;
         w.setAttribute('aria-label', 'Слово');
         var t = document.createElement('input');
+        t.className = FIELD;
         t.maxLength = 200;
         t.value = c.translation;
         t.setAttribute('aria-label', 'Перевод');
         var x = document.createElement('input');
+        x.className = FIELD;
         x.maxLength = 300;
         x.value = c.example || '';
         x.placeholder = 'Пример (необязательно)';
         x.setAttribute('aria-label', 'Пример');
         var lg = document.createElement('select');
+        lg.className = FIELD + ' min-w-0 flex-[1_1_140px]';
         lg.setAttribute('aria-label', 'Язык слова');
         makeSelect(lg, LANGS, c.lang);
         var tn = document.createElement('input');
+        tn.className = FIELD;
         tn.maxLength = 100;
         tn.value = c.transcription || '';
         tn.placeholder = 'Транскрипция';
         tn.setAttribute('aria-label', 'Транскрипция');
         var ps = document.createElement('select');
+        ps.className = FIELD + ' min-w-0 flex-[1_1_140px]';
         ps.setAttribute('aria-label', 'Часть речи');
         makeSelect(ps, POS, c.pos);
         var nt2 = document.createElement('textarea');
+        nt2.className = AREA;
         nt2.maxLength = 1000;
         nt2.rows = 2;
         nt2.value = c.note || '';
         nt2.placeholder = 'Моя заметка (необязательно)';
         nt2.setAttribute('aria-label', 'Моя заметка');
         var tg = document.createElement('input');
+        tg.className = FIELD;
         tg.maxLength = 200;
         tg.value = tagsOf(c).join(', ');
         tg.placeholder = 'Тематики через запятую (необязательно)';
         tg.setAttribute('aria-label', 'Теги');
         var acc2 = c.accent || '';
         var err = document.createElement('p');
-        err.className = 'error';
+        err.className = ERR;
         err.hidden = true;
         var row = document.createElement('div');
         row.className = ROW;
@@ -1041,7 +1053,7 @@
           renderList();
         }));
         var sg = document.createElement('div');
-        sg.className = 'sugg';
+        sg.className = 'sugg flex flex-wrap gap-2';
         var refresh = function () {
           fillSuggest(sg, w.value, lg.value, function (tr, acc) {
             tn.value = tr;
@@ -1053,17 +1065,16 @@
         tn.addEventListener('input', function () { acc2 = ''; });
         refresh();
         var topRow = document.createElement('div');
-        topRow.className = 'frow top';
-        w.classList.add('f-word');
+        topRow.className = 'frow top flex flex-wrap items-start gap-2';
         var trCol = document.createElement('div');
-        trCol.className = 'f-tr';
+        trCol.className = 'f-tr flex min-w-0 flex-[1_1_140px] flex-col gap-2';
         trCol.appendChild(tn);
         trCol.appendChild(sg);
         [w, lg, trCol, ps].forEach(function (el) { topRow.appendChild(el); });
         var midRow = document.createElement('div');
-        midRow.className = 'frow mid';
+        midRow.className = 'frow mid grid grid-cols-2 items-start gap-2 max-[420px]:grid-cols-1';
         var colR = document.createElement('div');
-        colR.className = 'fcol';
+        colR.className = 'fcol flex flex-col gap-2';
         colR.appendChild(x);
         colR.appendChild(nt2);
         midRow.appendChild(t);

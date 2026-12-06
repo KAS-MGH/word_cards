@@ -90,11 +90,11 @@
       <div id="deck-top-progress" class="deck-progress my-2"></div>
     </div>
 
-    <p id="tts-msg" class="error" role="status" hidden></p>
+    <p id="tts-msg" class="error m-0 rounded-sm bg-error-container px-4 py-2 font-semibold text-on-error-container mb-2" role="status" hidden></p>
 
     <div id="view-train" class="md:mx-auto md:max-w-180" hidden>
       <button type="button" id="btn-dir" class="btn btn-light dir">Слово → перевод</button>
-      <div id="tag-bar-train" class="tag-bar" hidden></div>
+      <div id="tag-bar-train" class="tag-bar mb-4 flex flex-wrap gap-2" hidden></div>
       <p id="repeat-label" class="repeat-label my-2 text-center font-bold text-on-surface" hidden>Повтор сложных</p>
       <p id="train-empty" class="hint py-6 text-center text-on-surface" hidden>Добавьте первую карточку</p>
       <div id="train-done" hidden>
@@ -157,11 +157,11 @@
     <section id="view-decks" class="group md:[&.panel-open]:grid md:[&.panel-open]:grid-cols-[1fr_340px] md:[&.panel-open]:items-start md:[&.panel-open]:gap-4">
       <h2 class="sr-only">Колоды</h2>
       <div class="map-main max-md:group-[.panel-open]:pb-[62vh]">
-        <form id="deck-form" class="form" autocomplete="off">
+        <form id="deck-form" class="form mb-4 flex flex-col gap-2" autocomplete="off">
           <label for="deck-in" class="sr-only">Название колоды</label>
-          <input id="deck-in" type="text" placeholder="Название">
+          <input id="deck-in" class="w-full min-h-11 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong" type="text" placeholder="Название">
           <button type="submit" class="btn">Создать</button>
-          <p id="deck-error" class="error" hidden></p>
+          <p id="deck-error" class="error m-0 rounded-sm bg-error-container px-4 py-2 font-semibold text-on-error-container" hidden></p>
         </form>
         <ul id="deck-list" class="list grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] items-start gap-4"></ul>
         <div id="map-legend" class="legend my-4 flex flex-wrap items-center justify-center gap-4 text-center text-label text-on-surface-variant" role="group" aria-label="Легенда"></div>
@@ -171,45 +171,45 @@
 
     <section id="view-deck" hidden>
       <h2 class="sr-only">Слова колоды</h2>
-      <form id="add-form" class="form" autocomplete="off">
-        <div class="frow top">
+      <form id="add-form" class="form mb-4 flex flex-col gap-2" autocomplete="off">
+        <div class="frow top flex flex-wrap items-start gap-2">
           <label for="in-word" class="sr-only">Слово</label>
-          <input id="in-word" class="f-word" type="text" maxlength="100" placeholder="Слово">
+          <input id="in-word" class="f-word min-w-0 flex-[2_1_200px] w-full min-h-11 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong" type="text" maxlength="100" placeholder="Слово">
           <label for="in-lang" class="sr-only">Язык слова</label>
-          <select id="in-lang"></select>
-          <div class="f-tr">
+          <select id="in-lang" class="min-w-0 flex-[1_1_140px] w-full min-h-11 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"></select>
+          <div class="f-tr flex min-w-0 flex-[1_1_140px] flex-col gap-2">
             <label for="in-tr" class="sr-only">Транскрипция</label>
-            <input id="in-tr" type="text" maxlength="100" placeholder="Транскрипция">
-            <div id="in-sugg" class="sugg" hidden></div>
+            <input id="in-tr" class="w-full min-h-11 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong" type="text" maxlength="100" placeholder="Транскрипция">
+            <div id="in-sugg" class="sugg flex flex-wrap gap-2" hidden></div>
           </div>
           <label for="in-pos" class="sr-only">Часть речи</label>
-          <select id="in-pos"></select>
+          <select id="in-pos" class="min-w-0 flex-[1_1_140px] w-full min-h-11 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"></select>
         </div>
-        <div class="frow mid">
+        <div class="frow mid grid grid-cols-2 items-start gap-2 max-[420px]:grid-cols-1">
           <label for="in-trans" class="sr-only">Перевод</label>
-          <input id="in-trans" type="text" maxlength="200" placeholder="Перевод">
-          <div class="fcol">
+          <input id="in-trans" class="w-full min-h-11 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong" type="text" maxlength="200" placeholder="Перевод">
+          <div class="fcol flex flex-col gap-2">
             <label for="in-example" class="sr-only">Пример</label>
-            <input id="in-example" type="text" maxlength="300" placeholder="Пример (необязательно)">
+            <input id="in-example" class="w-full min-h-11 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong" type="text" maxlength="300" placeholder="Пример (необязательно)">
             <label for="in-note" class="sr-only">Моя заметка</label>
-            <textarea id="in-note" rows="2" maxlength="1000" placeholder="Моя заметка (необязательно)"></textarea>
+            <textarea id="in-note" class="w-full min-h-16 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong resize-y" rows="2" maxlength="1000" placeholder="Моя заметка (необязательно)"></textarea>
           </div>
         </div>
         <label for="in-tags" class="sr-only">Теги</label>
-        <input id="in-tags" type="text" maxlength="200" placeholder="Тематики через запятую (необязательно)">
+        <input id="in-tags" class="w-full min-h-11 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong" type="text" maxlength="200" placeholder="Тематики через запятую (необязательно)">
         <button type="submit" class="btn">Добавить</button>
-        <p id="form-error" class="error" hidden></p>
-        <p id="form-note" class="form-note" hidden></p>
+        <p id="form-error" class="error m-0 rounded-sm bg-error-container px-4 py-2 font-semibold text-on-error-container" hidden></p>
+        <p id="form-note" class="form-note m-0 rounded-sm border-2 border-primary bg-primary-container px-4 py-2 font-semibold text-on-primary-container" hidden></p>
       </form>
 
-      <div class="search-row">
+      <div class="search-row mb-4 flex gap-2">
         <label for="search" class="sr-only">Поиск</label>
-        <input id="search" type="search" placeholder="Поиск" autocomplete="off">
+        <input id="search" class="min-w-0 flex-1 w-full min-h-11 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong" type="search" placeholder="Поиск" autocomplete="off">
         <button type="button" id="btn-reset" class="btn btn-light">Сбросить</button>
       </div>
 
       <div id="legend" class="legend my-4 flex flex-wrap items-center justify-center gap-4 text-center text-label text-on-surface-variant" role="group" aria-label="Легенда"></div>
-      <div id="tag-bar-deck" class="tag-bar" hidden></div>
+      <div id="tag-bar-deck" class="tag-bar mb-4 flex flex-wrap gap-2" hidden></div>
 
       <p id="deck-empty" class="hint py-6 text-center text-on-surface" hidden>Добавьте первую карточку</p>
       <p id="search-empty" class="hint py-6 text-center text-on-surface" hidden>Ничего не найдено</p>

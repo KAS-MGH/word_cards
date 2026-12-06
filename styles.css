@@ -1,17 +1,9 @@
 * { box-sizing: border-box; }
 
-button:not(.nav-item):not(.card), input, select, textarea {
+button:not(.nav-item):not(.card) {
   font: inherit;
   min-height: 44px;
   border-radius: 8px;
-}
-
-input, select, textarea {
-  width: 100%;
-  padding: 8px 12px;
-  border: 1px solid #E4DFF0;
-  background: #F8F6FC;
-  color: inherit;
 }
 
 [hidden] { display: none !important; }
@@ -30,50 +22,17 @@ input, select, textarea {
 
 .dir { margin-bottom: 12px; }
 
-.search-row { display: flex; gap: 8px; margin-bottom: 12px; }
-.search-row input { flex: 1; min-width: 0; }
 .search-row .btn { width: auto; }
 
 .btn { width: 100%; }
 .row .btn { flex: 1; }
 
-.form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
-.error { margin: 0; color: #C97B7B; }
-.form-note {
-  margin: 0;
-  padding: 10px 12px;
-  color: #2A2438;
-  background: #F8F6FC;
-  border: 2px solid #9B7BCF;
-  border-radius: 8px;
-  font-weight: 600;
-}
-
-textarea { min-height: 64px; resize: vertical; }
-
 .speak { margin-bottom: 12px; }
 
-.tag-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .tag-bar .btn { width: auto; padding: 8px 14px; }
 
-.sugg { display: flex; flex-wrap: wrap; gap: 8px; }
 .sugg .btn { width: auto; padding: 8px 12px; }
 .item-top .btn { width: auto; margin-left: auto; }
-
-.frow.top { display: flex; flex-wrap: wrap; gap: 8px; }
-.frow.top > * { flex: 1 1 140px; min-width: 0; }
-.frow.top > .f-word { flex: 2 1 200px; }
-.frow.mid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
-.fcol { display: flex; flex-direction: column; gap: 8px; }
-@media (max-width: 420px) { .frow.mid { grid-template-columns: 1fr; } }
-
-.f-tr { display: flex; flex-direction: column; gap: 8px; }
-.frow.top > .f-tr { align-self: flex-start; }
-.frow.top { align-items: flex-start; }
-
-#tts-msg { padding: 8px 12px; margin: 0 0 8px; border-radius: 8px; background: #F8F6FC; border: 1px solid #C97B7B; }
-
-.deck-select { width: 100%; margin: 0 0 12px; }
 
 /* ---------- кнопки и поля (шаги 3–4) ---------- */
 .btn { background: #8E63D8; border-color: #8E63D8; color: #F8F6FC; font-weight: 600; }
@@ -93,12 +52,8 @@ textarea { min-height: 64px; resize: vertical; }
 .btn-light:hover:not(:disabled) { background: #E4DFF0; }
 .tag-bar .btn.active { background: #8E63D8; border-color: #8E63D8; color: #F8F6FC; }
 .btn:disabled { background: #5C5470; border-color: #5C5470; color: #EDE9F5; cursor: not-allowed; }
-input::placeholder, textarea::placeholder { color: #5E5673; }
-.error { color: #A63D3D; font-weight: 600; }
 
 .btn-add { background: #E8B84A; border-color: #E8B84A; color: #2A2438; }
 .btn-add:hover:not(:disabled) { background: #F0C565; border-color: #F0C565; }
 .btn-add:active:not(:disabled) { background: #D6A53A; border-color: #D6A53A; }
 
-/* ---------- подписи полей, скрытые подписи ---------- */
-.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
