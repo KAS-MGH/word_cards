@@ -1,6 +1,6 @@
 * { box-sizing: border-box; }
 
-button:not(.nav-item), input, select, textarea {
+button:not(.nav-item):not(.card), input, select, textarea {
   font: inherit;
   min-height: 44px;
   border-radius: 8px;
@@ -28,49 +28,13 @@ input, select, textarea {
 .btn-no { background: #E8B84A; border-color: #E8B84A; color: #2A2438; }
 .btn-light { background: #F8F6FC; color: #2A2438; border-color: #E4DFF0; }
 
-.card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 180px;
-  margin-bottom: 12px;
-  padding: 16px;
-  border: 1px solid #E4DFF0;
-  background: #F8F6FC;
-  color: inherit;
-  cursor: pointer;
-  position: relative;
-}
-.card.back { background: #E4DFF0; }
-.card-label { font-size: 13px; color: #5E5673; }
-.card-text { font-size: 28px; text-align: center; overflow-wrap: anywhere; }
-
-.card-ex-box {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid #E4DFF0;
-  width: 100%;
-}
-.card-ex { font-size: 16px; text-align: center; overflow-wrap: anywhere; }
-
 .dir { margin-bottom: 12px; }
 
 .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
 .search-row input { flex: 1; min-width: 0; }
 .search-row .btn { width: auto; }
 
-.item-ex { display: block; margin-top: 6px; padding-left: 8px; border-left: 3px solid #9B7BCF; font-size: 14px; color: #5E5673; overflow-wrap: anywhere; }
-.item-ex b { display: inline; color: #2A2438; }
-
 .btn { width: 100%; }
-.row { display: flex; gap: 8px; }
 .row .btn { flex: 1; }
 
 .form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
@@ -84,51 +48,17 @@ input, select, textarea {
   border-radius: 8px;
   font-weight: 600;
 }
-.hint { text-align: center; color: #5E5673; padding: 24px 0; }
-
-.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
-.item {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px;
-  background: #F8F6FC;
-  border: 1px solid #E4DFF0;
-  border-radius: 8px;
-}
-.item-text { overflow-wrap: anywhere; }
-.item-text b { display: block; }
-.item .row .btn { width: auto; }
 
 textarea { min-height: 64px; resize: vertical; }
 
-.card-meta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
-.card-tr { color: #5E5673; overflow-wrap: anywhere; }
-.chip { display: inline-block; padding: 2px 8px; border-radius: 10px; background: #E4DFF0; color: #2A2438; font-size: 12px; }
 .speak { margin-bottom: 12px; }
-.card-note-text { white-space: pre-wrap; }
 
 .tag-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .tag-bar .btn { width: auto; padding: 8px 14px; }
 
-.item-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.item .item-head b { display: inline; overflow-wrap: anywhere; }
-.item .item-head .btn { width: auto; margin-left: auto; }
-.item-tr { color: #5E5673; overflow-wrap: anywhere; }
-.item-note { display: block; margin-top: 6px; padding-left: 8px; border-left: 3px solid #B49BE0; font-size: 14px; color: #5E5673; white-space: pre-wrap; overflow-wrap: anywhere; }
-.item-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-
-.small { margin: 0; font-size: 13px; color: #5E5673; }
 .sugg { display: flex; flex-wrap: wrap; gap: 8px; }
 .sugg .btn { width: auto; padding: 8px 12px; }
-.item-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.item-top b { display: inline; font-size: 18px; overflow-wrap: anywhere; }
 .item-top .btn { width: auto; margin-left: auto; }
-.item-mid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
-.item-mid .item-ex, .item-mid .item-note { margin-top: 0; }
-.item-mid .item-right { display: flex; flex-direction: column; gap: 8px; }
-.item-mid .item-tl { overflow-wrap: anywhere; }
-@media (max-width: 420px) { .item-mid { grid-template-columns: 1fr; } }
 
 .frow.top { display: flex; flex-wrap: wrap; gap: 8px; }
 .frow.top > * { flex: 1 1 140px; min-width: 0; }
@@ -143,32 +73,9 @@ textarea { min-height: 64px; resize: vertical; }
 
 #tts-msg { padding: 8px 12px; margin: 0 0 8px; border-radius: 8px; background: #F8F6FC; border: 1px solid #C97B7B; }
 
-.summary { background: #F8F6FC; border: 1px solid #E4DFF0; border-radius: 8px; padding: 16px; }
-.summary h2 { font-size: 20px; margin: 0 0 8px; }
-.summary h3 { font-size: 16px; margin: 12px 0 4px; }
-.sum-list, .hard-list { margin: 0 0 12px; padding-left: 20px; }
-.sum-list li, .hard-list li { padding: 2px 0; overflow-wrap: anywhere; }
-.summary .btn { width: 100%; }
-.summary .row { margin-top: 12px; }
-.summary .row .btn { width: auto; }
-.deck-name { margin: -6px 0 12px; color: #5E5673; overflow-wrap: anywhere; }
-.deck-q { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
-.item .row .small { align-self: center; }
-.repeat-label { text-align: center; font-weight: 700; margin: 8px 0; }
-
 .deck-select { width: 100%; margin: 0 0 12px; }
-.deck-progress { margin: 8px 0; }
-.deck-progress .small { margin: 0 0 6px; overflow-wrap: anywhere; }
-.bar { height: 10px; background: rgba(155, 123, 207, 0.2); border-radius: 5px; overflow: hidden; }
-.bar-fill { height: 100%; background: #9B7BCF; }
-.sum-sub { margin: 4px 0 0; padding-left: 18px; list-style: disc; }
 
-/* ---------- палитра Deep Noble Purple ---------- */
-.card, .item, .summary { box-shadow: 0 2px 10px rgba(155, 123, 207, 0.12); }
-.form-note { box-shadow: none; }
-
-/* ---------- основная часть: светлая, тёмный читаемый текст ---------- */
-.repeat-label, .hint, .deck-name { color: #2A2438; }
+/* ---------- кнопки и поля (шаги 3–4) ---------- */
 .btn { background: #8E63D8; border-color: #8E63D8; color: #F8F6FC; font-weight: 600; }
 .btn:hover:not(:disabled) { background: #9C74E3; border-color: #9C74E3; }
 .btn:active:not(:disabled) { background: #7C52C6; border-color: #7C52C6; }
@@ -188,78 +95,10 @@ textarea { min-height: 64px; resize: vertical; }
 .btn:disabled { background: #5C5470; border-color: #5C5470; color: #EDE9F5; cursor: not-allowed; }
 input::placeholder, textarea::placeholder { color: #5E5673; }
 .error { color: #A63D3D; font-weight: 600; }
-.small, .card-label, .card-tr, .item-tr, .item-ex, .item-note { color: #4A4260; }
-
-/* карта: регионы (спецификация 007) */
-.region { border-radius: 20px; background: #F8F6FC; }
-.region-done { background: #E9E0F7; box-shadow: 0 0 0 2px #B49BE0, 0 4px 14px rgba(155,123,207,0.12); }
-.region-done:hover { background: #E4D9F5; }
-.done-label { display: inline-block; margin-top: 8px; padding: 4px 12px; border-radius: 999px; background: #9B7BCF; color: #2A2438; font-weight: 600; font-size: 0.9rem; }
-.region-active { outline: 2px solid #9B7BCF; outline-offset: 2px; }
-
-/* маркер уровня из 5 частей */
-.marker { display: inline-block; flex: none; line-height: 0; }
-.marker svg { width: 100%; height: 100%; display: block; }
-.marker path { transition: fill 0.2s; }
-.marker-pop { animation: marker-pop 0.5s ease-in-out; }
-@keyframes marker-pop { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .marker-pop { animation: none; } }
-.card-marker { position: absolute; top: 10px; left: 10px; line-height: 0; }
-.markers { display: flex; flex-wrap: wrap; gap: 4px; }
-.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 14px 0 20px; color: #4A4260; font-size: 14px; }
-.legend-item { display: inline-flex; align-items: center; gap: 4px; }
-
-/* регион нажимается; панель колоды (шаг 3) */
-.region { cursor: pointer; }
-.region:hover { background: #F2EEFA; }
-.region:focus-visible { outline: 2px solid #8E63D8; outline-offset: 2px; }
-.deck-panel {
-  background: #F8F6FC;
-  border: 1px solid #B49BE0;
-  border-radius: 20px;
-  padding: 14px;
-  box-shadow: 0 2px 10px rgba(155, 123, 207, 0.12);
-  overflow-y: auto;
-  overflow-wrap: anywhere;
-}
-.panel-title { margin: 0 0 4px; font-size: 20px; }
-.panel-words { list-style: none; margin: 8px 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.panel-words li { display: flex; align-items: center; gap: 8px; }
-.panel-words span:not(.marker) { color: #4A4260; }
-.panel-actions { display: flex; flex-direction: column; gap: 8px; }
-.panel-actions .row .btn { flex: 1; }
-@media (min-width: 721px) {
-  #view-decks.panel-open { display: grid; grid-template-columns: 1fr 340px; gap: 16px; align-items: start; }
-  .deck-panel { position: sticky; top: 12px; max-height: calc(100vh - 24px); }
-}
-@media (max-width: 720px) {
-  .deck-panel { position: fixed; left: 8px; right: 8px; bottom: 84px; z-index: 9; max-height: 60vh; }
-  #view-decks.panel-open .map-main { padding-bottom: 62vh; }
-}
 
 .btn-add { background: #E8B84A; border-color: #E8B84A; color: #2A2438; }
 .btn-add:hover:not(:disabled) { background: #F0C565; border-color: #F0C565; }
 .btn-add:active:not(:disabled) { background: #D6A53A; border-color: #D6A53A; }
-
-/* мини-карта в тренировке */
-.mini-map { margin: 8px 0 12px; padding: 8px; background: #F8F6FC; border-radius: 12px; box-shadow: 0 2px 8px rgba(155,123,207,0.12); gap: 6px; }
-.marker-current { border-radius: 50%; box-shadow: 0 0 0 2px #F8F6FC, 0 0 0 4px #8E63D8; margin: 2px; }
-
-/* шаг 6: карта на всю ширину (десктоп) и одна колонка (телефон) */
-#deck-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; align-items: start; }
-#deck-list .region { min-width: 0; overflow-wrap: anywhere; }
-.region .markers { margin-top: 8px; }
-@media (max-width: 720px) { #deck-list { grid-template-columns: 1fr; } }
-.panel-words li { flex-wrap: wrap; }
-
-/* адаптивная ширина: основная часть занимает всё место рядом с навигацией */
-@media (min-width: 721px) {
-  #view-train { max-width: 720px; margin: 0 auto; }
-  #view-deck #list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; }
-  #view-deck #list .item { min-width: 0; }
-}
-#legend, #map-legend { justify-content: center; text-align: center; }
-.frow.top > select { flex: 1 1 200px; }
 
 /* ---------- подписи полей, скрытые подписи ---------- */
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

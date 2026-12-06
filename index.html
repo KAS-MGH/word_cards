@@ -55,6 +55,13 @@
       --radius-lg: 16px;
       --radius-xl: 28px;
 
+      --animate-marker-pop: marker-pop 0.5s ease-in-out;
+      @keyframes marker-pop {
+        0% { transform: scale(1); }
+        40% { transform: scale(1.25); }
+        100% { transform: scale(1); }
+      }
+
       --shadow-*: initial;
       --shadow-level0: 0 0 #0000;
       --shadow-level1: 0 1px 3px rgb(106 67 181 / 0.14), 0 1px 2px rgb(106 67 181 / 0.10);
@@ -80,86 +87,86 @@
   <main>
     <div id="deck-indicator" class="deck-indicator mb-4 px-4 py-2 rounded-md border border-outline-variant bg-surface-container text-on-surface shadow-level1" hidden>
       <p class="deck-ind-name wrap-anywhere">Выбрана колода: <b id="deck-ind-name"></b></p>
-      <div id="deck-top-progress" class="deck-progress"></div>
+      <div id="deck-top-progress" class="deck-progress my-2"></div>
     </div>
 
     <p id="tts-msg" class="error" role="status" hidden></p>
 
-    <div id="view-train" hidden>
+    <div id="view-train" class="md:mx-auto md:max-w-180" hidden>
       <button type="button" id="btn-dir" class="btn btn-light dir">Слово → перевод</button>
       <div id="tag-bar-train" class="tag-bar" hidden></div>
-      <p id="repeat-label" class="repeat-label" hidden>Повтор сложных</p>
-      <p id="train-empty" class="hint" hidden>Добавьте первую карточку</p>
+      <p id="repeat-label" class="repeat-label my-2 text-center font-bold text-on-surface" hidden>Повтор сложных</p>
+      <p id="train-empty" class="hint py-6 text-center text-on-surface" hidden>Добавьте первую карточку</p>
       <div id="train-done" hidden>
-        <p class="hint">На сегодня всё повторено</p>
+        <p class="hint py-6 text-center text-on-surface">На сегодня всё повторено</p>
         <button type="button" id="btn-practice" class="btn">Тренировать всё равно</button>
       </div>
-      <section id="train-summary" class="summary" hidden>
-        <h2>Итог сессии</h2>
-        <ul class="sum-list">
+      <section id="train-summary" class="summary rounded-md border border-outline-variant bg-surface-container p-4 text-on-surface shadow-level1" hidden>
+        <h2 class="mb-2 text-title font-semibold">Итог сессии</h2>
+        <ul class="sum-list mb-4 list-disc pl-6 *:py-1 *:wrap-anywhere">
           <li>Карточек: <b id="sum-total"></b></li>
           <li>С первого раза в этой сессии: <b id="sum-first"></b></li>
           <li>Пришлось повторять: <b id="sum-hardcount"></b></li>
           <li>Уровни в колоде:
-            <ul class="sum-sub">
+            <ul class="sum-sub mt-1 list-disc pl-4 *:py-1">
               <li>не выучено (уровень 0–3): <b id="sum-lo"></b></li>
               <li>выучено (уровень 4–5): <b id="sum-hi"></b></li>
             </ul>
           </li>
           <li>Ответов всего: <b id="sum-answers"></b></li>
         </ul>
-        <h3>Колода: <span id="sum-deck-name"></span></h3>
-        <div id="sum-deck-progress" class="deck-progress"></div>
+        <h3 class="mt-4 mb-1 text-body font-semibold wrap-anywhere">Колода: <span id="sum-deck-name"></span></h3>
+        <div id="sum-deck-progress" class="deck-progress my-2"></div>
         <div id="sum-hard-box" hidden>
-          <h3>Сложные слова</h3>
-          <ul id="sum-hard" class="hard-list"></ul>
+          <h3 class="mt-4 mb-1 text-body font-semibold">Сложные слова</h3>
+          <ul id="sum-hard" class="hard-list mb-4 list-disc pl-6"></ul>
         </div>
-        <div class="row">
+        <div class="row mt-4 flex gap-2">
           <button type="button" id="btn-repeat" class="btn btn-light" hidden>Повторить сложные</button>
           <button type="button" id="btn-new" class="btn">Новая сессия</button>
         </div>
       </section>
-      <div id="mini-map" class="markers mini-map" role="group" aria-label="Мини-карта колоды" hidden></div>
+      <div id="mini-map" class="markers mini-map mt-2 mb-4 flex flex-wrap gap-2 rounded-md bg-surface-container p-2 shadow-level1" role="group" aria-label="Мини-карта колоды" hidden></div>
       <div id="train-box" hidden>
-        <button type="button" id="card" class="card" aria-live="polite">
-          <span id="card-marker" class="card-marker" hidden></span>
-          <span id="card-label" class="card-label"></span>
-          <span id="card-text" class="card-text"></span>
-          <span id="card-meta" class="card-meta" hidden>
-            <span id="card-tr" class="card-tr"></span>
-            <span id="card-pos" class="chip"></span>
+        <button type="button" id="card" class="card relative mb-4 flex min-h-45 w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-outline-variant bg-surface-container p-4 text-on-surface shadow-level1 [&.back]:bg-secondary-container [&.back]:text-on-secondary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong" aria-live="polite">
+          <span id="card-marker" class="card-marker absolute top-2 left-2 leading-none" hidden></span>
+          <span id="card-label" class="card-label text-label text-on-surface-variant"></span>
+          <span id="card-text" class="card-text text-center text-headline wrap-anywhere"></span>
+          <span id="card-meta" class="card-meta flex flex-wrap items-center justify-center gap-2" hidden>
+            <span id="card-tr" class="card-tr text-on-surface-variant wrap-anywhere"></span>
+            <span id="card-pos" class="chip inline-block rounded-sm border border-outline-variant bg-secondary-container px-2 py-1 text-label-sm text-on-secondary-container"></span>
           </span>
-          <span id="card-ex-box" class="card-ex-box" hidden>
-            <span class="card-label">Пример</span>
-            <span id="card-ex" class="card-ex"></span>
+          <span id="card-ex-box" class="card-ex-box mt-2 flex w-full flex-col items-center gap-2 border-t border-outline-variant pt-2" hidden>
+            <span class="card-label text-label text-on-surface-variant">Пример</span>
+            <span id="card-ex" class="card-ex text-center text-body wrap-anywhere"></span>
           </span>
-          <span id="card-note-box" class="card-ex-box" hidden>
-            <span class="card-label">Заметка</span>
-            <span id="card-note" class="card-ex card-note-text"></span>
+          <span id="card-note-box" class="card-ex-box mt-2 flex w-full flex-col items-center gap-2 border-t border-outline-variant pt-2" hidden>
+            <span class="card-label text-label text-on-surface-variant">Заметка</span>
+            <span id="card-note" class="card-ex card-note-text text-center text-body whitespace-pre-wrap wrap-anywhere"></span>
           </span>
         </button>
         <button type="button" id="btn-speak" class="btn btn-light speak" hidden>🔊 Слушать</button>
         <button type="button" id="btn-show" class="btn">Показать</button>
-        <div id="answer-btns" class="row" hidden>
+        <div id="answer-btns" class="row flex gap-2" hidden>
           <button type="button" id="btn-unknown" class="btn btn-no">Не знаю</button>
           <button type="button" id="btn-known" class="btn btn-yes">Знаю</button>
         </div>
       </div>
     </div>
 
-    <section id="view-decks">
+    <section id="view-decks" class="group md:[&.panel-open]:grid md:[&.panel-open]:grid-cols-[1fr_340px] md:[&.panel-open]:items-start md:[&.panel-open]:gap-4">
       <h2 class="sr-only">Колоды</h2>
-      <div class="map-main">
+      <div class="map-main max-md:group-[.panel-open]:pb-[62vh]">
         <form id="deck-form" class="form" autocomplete="off">
           <label for="deck-in" class="sr-only">Название колоды</label>
           <input id="deck-in" type="text" placeholder="Название">
           <button type="submit" class="btn">Создать</button>
           <p id="deck-error" class="error" hidden></p>
         </form>
-        <ul id="deck-list" class="list"></ul>
-        <div id="map-legend" class="legend" role="group" aria-label="Легенда"></div>
+        <ul id="deck-list" class="list grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] items-start gap-4"></ul>
+        <div id="map-legend" class="legend my-4 flex flex-wrap items-center justify-center gap-4 text-center text-label text-on-surface-variant" role="group" aria-label="Легенда"></div>
       </div>
-      <aside id="deck-panel" class="deck-panel" aria-label="Панель колоды" hidden></aside>
+      <aside id="deck-panel" class="deck-panel overflow-y-auto rounded-lg border border-outline bg-surface-container p-4 text-on-surface shadow-level2 wrap-anywhere max-md:fixed max-md:inset-x-2 max-md:bottom-22 max-md:z-9 max-md:max-h-[60vh] md:sticky md:top-4 md:max-h-[calc(100vh-32px)]" aria-label="Панель колоды" hidden></aside>
     </section>
 
     <section id="view-deck" hidden>
@@ -201,12 +208,12 @@
         <button type="button" id="btn-reset" class="btn btn-light">Сбросить</button>
       </div>
 
-      <div id="legend" class="legend" role="group" aria-label="Легенда"></div>
+      <div id="legend" class="legend my-4 flex flex-wrap items-center justify-center gap-4 text-center text-label text-on-surface-variant" role="group" aria-label="Легенда"></div>
       <div id="tag-bar-deck" class="tag-bar" hidden></div>
 
-      <p id="deck-empty" class="hint" hidden>Добавьте первую карточку</p>
-      <p id="search-empty" class="hint" hidden>Ничего не найдено</p>
-      <ul id="list" class="list"></ul>
+      <p id="deck-empty" class="hint py-6 text-center text-on-surface" hidden>Добавьте первую карточку</p>
+      <p id="search-empty" class="hint py-6 text-center text-on-surface" hidden>Ничего не найдено</p>
+      <ul id="list" class="list flex flex-col gap-4 md:grid md:grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] md:items-start"></ul>
     </section>
 
     <section id="about" class="mt-8 p-4 rounded-lg border border-outline-variant bg-surface-container text-on-surface shadow-level1" aria-labelledby="about-title">

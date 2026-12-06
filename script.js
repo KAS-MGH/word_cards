@@ -40,6 +40,13 @@
 
   function $(id) { return document.getElementById(id); }
 
+  // Tailwind-классы общих частей (старые имена оставлены: по ним скрипт и разметка ищут элементы)
+  var CHIP = 'chip inline-block rounded-sm border border-outline-variant bg-secondary-container px-2 py-1 text-label-sm text-on-secondary-container';
+  var SMALL = 'small text-label text-on-surface-variant';
+  var ITEM = 'item flex min-w-0 flex-col gap-2 rounded-md border border-outline-variant bg-surface-container p-4 text-on-surface shadow-level1 wrap-anywhere';
+  var ROW = 'row flex gap-2';
+  var LEGEND_ITEM = 'legend-item inline-flex items-center gap-2';
+
   // день в формате ГГГГ-ММ-ДД, местное время
   function today() {
     var n = new Date();
@@ -148,13 +155,13 @@
       if (c.nextReview <= t) due++;
     });
     var p = document.createElement('p');
-    p.className = 'small';
+    p.className = SMALL + ' mb-2 wrap-anywhere';
     if (n === 0) { p.textContent = 'Пока пусто'; box.appendChild(p); return; }
     p.textContent = 'Выучено ' + learned + ' из ' + n + ' (уровень 4–5) · На сегодня: ' + due;
     var bar = document.createElement('div');
-    bar.className = 'bar';
+    bar.className = 'bar h-2 overflow-hidden rounded-full bg-primary/20';
     var fill = document.createElement('div');
-    fill.className = 'bar-fill';
+    fill.className = 'bar-fill h-full bg-primary';
     fill.style.width = Math.round(learned / n * 100) + '%';
     bar.appendChild(fill);
     box.appendChild(p);
@@ -455,13 +462,13 @@
     lg.textContent = '';
     [0, 1, 2, 3, 4, 5].forEach(function (n) {
       var it = document.createElement('span');
-      it.className = 'legend-item';
+      it.className = LEGEND_ITEM;
       it.appendChild(makeMarker(n, 22));
       it.appendChild(document.createTextNode(String(n)));
       lg.appendChild(it);
     });
     var t = document.createElement('span');
-    t.className = 'small';
+    t.className = SMALL;
     t.textContent = 'Показатели уровня заучивания слов';
     lg.appendChild(t);
 
@@ -469,13 +476,13 @@
     ml.textContent = '';
     [0, 1, 2, 3, 4, 5].forEach(function (n) {
       var it = document.createElement('span');
-      it.className = 'legend-item';
+      it.className = LEGEND_ITEM;
       it.appendChild(makeMarker(n, 22));
       it.appendChild(document.createTextNode(String(n)));
       ml.appendChild(it);
     });
     var mt = document.createElement('span');
-    mt.className = 'small';
+    mt.className = SMALL;
     mt.textContent = 'Закрашено частей = уровень слова';
     ml.appendChild(mt);
   }
@@ -489,42 +496,45 @@
     data.decks.forEach(function (k) {
       var li = document.createElement('li');
       var isAct = k.id === act.id;
-      li.className = 'item region' + (isAct ? ' region-active' : '');
+      var n = deckCount(k.id);
+      var allDone = n > 0 && data.cards.every(function (c) { return c.deck !== k.id || c.box >= 4; });
+      li.className = ITEM.replace('bg-surface-container', allDone ? 'bg-primary-container' : 'bg-surface-container hover:bg-surface-container-high') +
+        ' region cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong' +
+        (allDone ? ' region-done' : '') +
+        (isAct ? ' region-active outline-2 outline-offset-2 outline-primary-strong' : '');
       li.tabIndex = 0;
       li.setAttribute('role', 'button');
       li.setAttribute('aria-label', 'Колода ' + k.name);
       li.setAttribute('aria-pressed', isAct ? 'true' : 'false');
-      var n = deckCount(k.id);
       var head = document.createElement('div');
-      head.className = 'item-top';
+      head.className = 'item-top flex flex-wrap items-center gap-2';
       var b = document.createElement('b');
+      b.className = 'text-title font-bold wrap-anywhere';
       b.textContent = k.name;
       head.appendChild(b);
       if (isAct) {
         var ac = document.createElement('span');
-        ac.className = 'chip';
+        ac.className = CHIP;
         ac.textContent = 'Активная';
         head.appendChild(ac);
       }
       var cnt = document.createElement('span');
-      cnt.className = 'chip';
+      cnt.className = CHIP;
       cnt.textContent = n + ' ' + plural(n, 'карточка', 'карточки', 'карточек');
       head.appendChild(cnt);
       li.appendChild(head);
       var prog = document.createElement('div');
-      prog.className = 'deck-progress';
+      prog.className = 'deck-progress my-2';
       fillProgress(prog, k.id);
       li.appendChild(prog);
-      var allDone = n > 0 && data.cards.every(function (c) { return c.deck !== k.id || c.box >= 4; });
       if (allDone) {
-        li.classList.add('region-done');
         var dn = document.createElement('div');
-        dn.className = 'done-label';
+        dn.className = 'done-label self-start rounded-full bg-primary px-4 py-1 text-label font-semibold text-on-primary';
         dn.textContent = '✓ Всё выучено';
         li.appendChild(dn);
       }
       var mk =document.createElement('div');
-      mk.className = 'markers';
+      mk.className = 'markers mt-2 flex flex-wrap gap-2';
       data.cards.forEach(function (c) {
         if (c.deck === k.id) mk.appendChild(makeMarker(c.box, 18, c.word));
       });
@@ -565,23 +575,25 @@
     var n = deckCount(k.id);
 
     var title = document.createElement('h2');
-    title.className = 'panel-title';
+    title.className = 'panel-title mb-2 text-title font-semibold';
     title.textContent = k.name;
     pn.appendChild(title);
     var prog = document.createElement('div');
-    prog.className = 'deck-progress';
+    prog.className = 'deck-progress my-2';
     fillProgress(prog, k.id);
     pn.appendChild(prog);
 
     var words = document.createElement('ul');
-    words.className = 'panel-words';
+    words.className = 'panel-words my-2 mb-4 flex flex-col gap-2';
     data.cards.forEach(function (c) {
       if (c.deck !== k.id) return;
       var li = document.createElement('li');
+      li.className = 'flex flex-wrap items-center gap-2';
       li.appendChild(makeMarker(c.box, 24, c.word));
       var w = document.createElement('b');
       w.textContent = c.word;
       var t = document.createElement('span');
+      t.className = 'text-on-surface-variant';
       t.textContent = c.translation;
       li.appendChild(w);
       li.appendChild(t);
@@ -590,7 +602,7 @@
     if (words.childNodes.length) pn.appendChild(words);
 
     var box = document.createElement('div');
-    box.className = 'panel-actions';
+    box.className = 'panel-actions flex flex-col gap-2';
     if (deckEditId === k.id) {
       var inp = document.createElement('input');
       inp.value = k.name;
@@ -610,7 +622,7 @@
       };
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') doSave(); });
       var row = document.createElement('div');
-      row.className = 'row';
+      row.className = ROW;
       row.appendChild(button('Сохранить', 'btn', doSave));
       row.appendChild(button('Отмена', 'btn btn-light', function () { deckEditId = null; renderDecks(); }));
       box.appendChild(inp);
@@ -618,10 +630,10 @@
       box.appendChild(row);
     } else if (deckConfirmId === k.id) {
       var q = document.createElement('p');
-      q.className = 'deck-q';
+      q.className = 'deck-q m-0 font-semibold wrap-anywhere';
       q.textContent = 'Удалить колоду и ' + n + ' ' + plural(n, 'карточку', 'карточки', 'карточек') + '?';
       var row3 = document.createElement('div');
-      row3.className = 'row';
+      row3.className = ROW;
       row3.appendChild(button('Да, удалить', 'btn btn-del', function () { deleteDeck(k.id); }));
       row3.appendChild(button('Отмена', 'btn btn-light', function () { deckConfirmId = null; renderDecks(); }));
       box.appendChild(q);
@@ -645,7 +657,7 @@
         }));
       } else {
         var last = document.createElement('p');
-        last.className = 'small';
+        last.className = SMALL;
         last.textContent = 'Нужна хотя бы одна колода';
         box.appendChild(last);
       }
@@ -729,6 +741,7 @@
     list.textContent = '';
     hard.forEach(function (c) {
       var li = document.createElement('li');
+      li.className = 'py-1 wrap-anywhere';
       var b = document.createElement('b');
       b.textContent = c.word;
       li.appendChild(b);
@@ -769,7 +782,7 @@
     data.cards.forEach(function (c) {
       if (c.deck !== id) return;
       var m = makeMarker(c.box, 20);
-      if (c.id === curId) m.classList.add('marker-current');
+      if (c.id === curId) m.classList.add('marker-current', 'rounded-full', 'ring-2', 'ring-primary-strong', 'ring-offset-2', 'ring-offset-surface-container');
       mm.appendChild(m);
     });
     mm.hidden = !mm.childNodes.length;
@@ -954,7 +967,7 @@
 
     shown.forEach(function (c) {
       var li = document.createElement('li');
-      li.className = 'item';
+      li.className = ITEM;
 
       if (c.id === editingId) {
         var w = document.createElement('input');
@@ -997,7 +1010,7 @@
         err.className = 'error';
         err.hidden = true;
         var row = document.createElement('div');
-        row.className = 'row';
+        row.className = ROW;
         row.appendChild(button('Сохранить', 'btn', function () {
           var nw = w.value.trim(), nt = t.value.trim(), nx = x.value.trim();
           if (!nw || !nt) {
@@ -1062,52 +1075,53 @@
         li.appendChild(row);
       } else {
         var text = document.createElement('div');
-        text.className = 'item-text';
+        text.className = 'item-text flex flex-col gap-2 wrap-anywhere';
         var b = document.createElement('b');
+        b.className = 'text-title font-bold wrap-anywhere';
         b.textContent = c.word;
         var s = document.createElement('span');
-        s.className = 'item-tl';
+        s.className = 'item-tl wrap-anywhere';
         s.textContent = c.translation;
         var head = document.createElement('div');
-        head.className = 'item-top';
+        head.className = 'item-top flex flex-wrap items-center gap-2';
         head.appendChild(makeMarker(c.box, 28));
         head.appendChild(b);
         var langLabel = c.lang ? labelOf(LANGS, c.lang) : '';
         if (langLabel) {
           var lc = document.createElement('span');
-          lc.className = 'chip';
+          lc.className = CHIP;
           lc.textContent = langLabel;
           head.appendChild(lc);
         }
         if (c.transcription) {
           var trs = document.createElement('span');
-          trs.className = 'item-tr';
+          trs.className = 'item-tr text-on-surface-variant wrap-anywhere';
           trs.textContent = (c.accent ? accentLabel(c.accent) + ' ' : '') + c.transcription;
           head.appendChild(trs);
         }
         var posLabel = labelOf(POS, c.pos || '');
         if (posLabel) {
           var pc = document.createElement('span');
-          pc.className = 'chip';
+          pc.className = CHIP;
           pc.textContent = posLabel;
           head.appendChild(pc);
         }
         head.appendChild(button('🔊 Слушать', 'btn btn-light', function () { speak(c, li); }));
         text.appendChild(head);
         var mid = document.createElement('div');
-        mid.className = 'item-mid';
+        mid.className = 'item-mid grid grid-cols-2 items-start gap-4 max-[420px]:grid-cols-1';
         mid.appendChild(s);
         var right = document.createElement('div');
-        right.className = 'item-right';
+        right.className = 'item-right flex flex-col gap-2';
         if (c.example) {
           var ex = document.createElement('span');
-          ex.className = 'item-ex';
+          ex.className = 'item-ex block border-l-4 border-primary pl-2 text-label text-on-surface-variant wrap-anywhere [&_b]:text-on-surface';
           fillExample(ex, c.example, c.word);
           right.appendChild(ex);
         }
         if (c.note) {
           var nb = document.createElement('span');
-          nb.className = 'item-note';
+          nb.className = 'item-note block border-l-4 border-outline pl-2 text-label whitespace-pre-wrap text-on-surface-variant wrap-anywhere';
           nb.textContent = 'Заметка: ' + c.note;
           right.appendChild(nb);
         }
@@ -1115,17 +1129,17 @@
         text.appendChild(mid);
         if (tagsOf(c).length) {
           var tl = document.createElement('div');
-          tl.className = 'item-tags';
+          tl.className = 'item-tags flex flex-wrap gap-2';
           tagsOf(c).forEach(function (tt) {
             var ch = document.createElement('span');
-            ch.className = 'chip';
+            ch.className = CHIP;
             ch.textContent = tt;
             tl.appendChild(ch);
           });
           text.appendChild(tl);
         }
         var row2 = document.createElement('div');
-        row2.className = 'row';
+        row2.className = ROW;
         if (c.id === confirmId) {
           row2.appendChild(button('Удалить?', 'btn btn-del', function () {
             data.cards = data.cards.filter(function (y) { return y.id !== c.id; });
@@ -1177,8 +1191,7 @@
     var parts = el.querySelectorAll('path');
     for (var i = 0; i < parts.length; i++) {
       var on = i < box;
-      parts[i].setAttribute('fill', on ? '#9B7BCF' : '#F8F6FC');
-      parts[i].setAttribute('stroke', on ? '#9B7BCF' : '#C5C0D4');
+      parts[i].setAttribute('class', (on ? 'fill-primary stroke-primary' : 'fill-surface-container stroke-outline') + ' transition-colors duration-200');
     }
   }
 
@@ -1186,7 +1199,7 @@
   function makeMarker(box, size, word) {
     box = Math.max(0, Math.min(5, box || 0));
     var wrap = document.createElement('span');
-    wrap.className = 'marker';
+    wrap.className = 'marker inline-block flex-none leading-none motion-reduce:animate-none';
     wrap.style.width = size + 'px';
     wrap.style.height = size + 'px';
     var label = 'Уровень ' + box + ' из 5';
@@ -1197,6 +1210,7 @@
     var svg = document.createElementNS(SVGNS, 'svg');
     svg.setAttribute('viewBox', '0 0 40 40');
     svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('class', 'block h-full w-full');
     for (var i = 0; i < 5; i++) {
       var path = document.createElementNS(SVGNS, 'path');
       path.setAttribute('d', partPath(i));
@@ -1212,9 +1226,9 @@
   // увеличивается, меняет заливку и возвращается; всего ~0,5 с
   function animateMarker(el, from, to) {
     paintMarker(el, from);
-    el.classList.remove('marker-pop');
+    el.classList.remove('marker-pop', 'animate-marker-pop');
     void el.offsetWidth;
-    el.classList.add('marker-pop');
+    el.classList.add('marker-pop', 'animate-marker-pop');
     setTimeout(function () {
       paintMarker(el, to);
       el.title = 'Уровень ' + to + ' из 5';
