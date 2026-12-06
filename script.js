@@ -44,10 +44,18 @@
   var CHIP = 'chip inline-block rounded-sm border border-outline-variant bg-secondary-container px-2 py-1 text-label-sm text-on-secondary-container';
   var SMALL = 'small text-label text-on-surface-variant';
   var ITEM = 'item flex min-w-0 flex-col gap-2 rounded-md border border-outline-variant bg-surface-container p-4 text-on-surface shadow-level1 wrap-anywhere';
-  var ROW = 'row flex gap-2';
+  var ROW = 'row flex gap-2 *:flex-1';
   var FIELD = 'w-full min-h-11 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong';
   var AREA = 'w-full min-h-16 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong resize-y';
   var ERR = 'error m-0 rounded-sm bg-error-container px-4 py-2 font-semibold text-on-error-container';
+  var BTN = 'min-h-11 cursor-pointer rounded-sm border px-4 py-2 text-body font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong disabled:cursor-not-allowed disabled:border-outline-variant disabled:bg-outline-variant disabled:text-on-surface-variant';
+  var B_PRIMARY = 'border-primary bg-primary text-on-primary-button enabled:hover:bg-primary/85 enabled:hover:shadow-level1 enabled:active:bg-primary/70';
+  var B_TERTIARY = 'border-tertiary-container bg-tertiary-container text-on-tertiary-container enabled:hover:bg-tertiary-container/85 enabled:hover:shadow-level1 enabled:active:bg-tertiary-container/70';
+  var B_ERROR = 'border-delete bg-delete text-on-delete enabled:hover:bg-delete/85 enabled:hover:shadow-level1 enabled:active:bg-delete/70';
+  var B_EDIT = 'border-edit bg-edit text-on-edit enabled:hover:bg-edit/85 enabled:hover:shadow-level1 enabled:active:bg-edit/70';
+  var B_LIGHT = 'border-outline-variant bg-secondary-container text-on-secondary-container enabled:hover:bg-secondary-container/70 enabled:hover:shadow-level1 enabled:active:bg-outline-variant';
+  // ширина: 'w-full' по умолчанию, 'w-auto' для тегов, подсказок и кнопки в заголовке слова
+  function btnCls(color, width) { return BTN + ' ' + (width || 'w-full') + ' ' + color; }
   var LEGEND_ITEM = 'legend-item inline-flex items-center gap-2';
 
   // день в формате ГГГГ-ММ-ДД, местное время
@@ -270,7 +278,7 @@
       bar.hidden = tags.length === 0;
       if (!tags.length) return;
       [null].concat(tags).forEach(function (t) {
-        var b = button(t === null ? 'Все' : t, 'btn btn-light' + (settings.activeTag === t ? ' active' : ''), function () {
+        var b = button(t === null ? 'Все' : t, btnCls(settings.activeTag === t ? B_PRIMARY : B_LIGHT, 'w-auto'), function () {
           settings.activeTag = t;
           saveSettings();
           resetSession();
@@ -374,7 +382,7 @@
       (function (i) {
         var acc = same ? '' : ACCENTS[i][0];
         var label = same ? vars[0] : ACCENTS[i][1] + ' ' + vars[i];
-        box.appendChild(button(label, 'btn btn-light', function () { onPick(vars[i], acc); }));
+        box.appendChild(button(label, btnCls(B_LIGHT, 'w-auto'), function () { onPick(vars[i], acc); }));
       })(i);
     }
     box.hidden = false;
@@ -627,8 +635,8 @@
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') doSave(); });
       var row = document.createElement('div');
       row.className = ROW;
-      row.appendChild(button('Сохранить', 'btn', doSave));
-      row.appendChild(button('Отмена', 'btn btn-light', function () { deckEditId = null; renderDecks(); }));
+      row.appendChild(button('Сохранить', btnCls(B_PRIMARY), doSave));
+      row.appendChild(button('Отмена', btnCls(B_LIGHT), function () { deckEditId = null; renderDecks(); }));
       box.appendChild(inp);
       box.appendChild(err);
       box.appendChild(row);
@@ -638,23 +646,23 @@
       q.textContent = 'Удалить колоду и ' + n + ' ' + plural(n, 'карточку', 'карточки', 'карточек') + '?';
       var row3 = document.createElement('div');
       row3.className = ROW;
-      row3.appendChild(button('Да, удалить', 'btn btn-del', function () { deleteDeck(k.id); }));
-      row3.appendChild(button('Отмена', 'btn btn-light', function () { deckConfirmId = null; renderDecks(); }));
+      row3.appendChild(button('Да, удалить', btnCls(B_ERROR), function () { deleteDeck(k.id); }));
+      row3.appendChild(button('Отмена', btnCls(B_LIGHT), function () { deckConfirmId = null; renderDecks(); }));
       box.appendChild(q);
       box.appendChild(row3);
     } else {
-      box.appendChild(button('Добавить слово', 'btn btn-add',function () {
+      box.appendChild(button('Добавить слово', btnCls(B_TERTIARY),function () {
         showTab('deck');
         $('in-word').focus();
       }));
-      box.appendChild(button('Начать тренировку', 'btn', function () { showTab('train'); }));
-      box.appendChild(button('Редактировать колоду', 'btn btn-edit', function () {
+      box.appendChild(button('Начать тренировку', btnCls(B_PRIMARY), function () { showTab('train'); }));
+      box.appendChild(button('Редактировать колоду', btnCls(B_EDIT), function () {
         deckEditId = k.id;
         deckConfirmId = null;
         renderDecks();
       }));
       if (data.decks.length > 1) {
-        box.appendChild(button('Удалить колоду', 'btn btn-del', function () {
+        box.appendChild(button('Удалить колоду', btnCls(B_ERROR), function () {
           deckConfirmId = k.id;
           deckEditId = null;
           renderDecks();
@@ -665,7 +673,7 @@
         last.textContent = 'Нужна хотя бы одна колода';
         box.appendChild(last);
       }
-      box.appendChild(button('Закрыть', 'btn btn-light', closePanel));
+      box.appendChild(button('Закрыть', btnCls(B_LIGHT), closePanel));
     }
     pn.appendChild(box);
   }
@@ -1023,7 +1031,7 @@
         err.hidden = true;
         var row = document.createElement('div');
         row.className = ROW;
-        row.appendChild(button('Сохранить', 'btn', function () {
+        row.appendChild(button('Сохранить', btnCls(B_PRIMARY), function () {
           var nw = w.value.trim(), nt = t.value.trim(), nx = x.value.trim();
           if (!nw || !nt) {
             err.textContent = 'Заполните слово и перевод';
@@ -1048,7 +1056,7 @@
           editingId = null;
           renderList();
         }));
-        row.appendChild(button('Отмена', 'btn btn-light', function () {
+        row.appendChild(button('Отмена', btnCls(B_LIGHT), function () {
           editingId = null;
           renderList();
         }));
@@ -1117,7 +1125,7 @@
           pc.textContent = posLabel;
           head.appendChild(pc);
         }
-        head.appendChild(button('🔊 Слушать', 'btn btn-light', function () { speak(c, li); }));
+        head.appendChild(button('🔊 Слушать', btnCls(B_LIGHT, 'w-auto') + ' ml-auto', function () { speak(c, li); }));
         text.appendChild(head);
         var mid = document.createElement('div');
         mid.className = 'item-mid grid grid-cols-2 items-start gap-4 max-[420px]:grid-cols-1';
@@ -1152,24 +1160,24 @@
         var row2 = document.createElement('div');
         row2.className = ROW;
         if (c.id === confirmId) {
-          row2.appendChild(button('Удалить?', 'btn btn-del', function () {
+          row2.appendChild(button('Удалить?', btnCls(B_ERROR), function () {
             data.cards = data.cards.filter(function (y) { return y.id !== c.id; });
             if (current === c.id) current = null;
             confirmId = null;
             save();
             renderList();
           }));
-          row2.appendChild(button('Отмена', 'btn btn-light', function () {
+          row2.appendChild(button('Отмена', btnCls(B_LIGHT), function () {
             confirmId = null;
             renderList();
           }));
         } else {
-          row2.appendChild(button('Изменить', 'btn btn-edit', function () {
+          row2.appendChild(button('Изменить', btnCls(B_EDIT), function () {
             editingId = c.id;
             confirmId = null;
             renderList();
           }));
-          row2.appendChild(button('Удалить', 'btn btn-del', function () {
+          row2.appendChild(button('Удалить', btnCls(B_ERROR), function () {
             confirmId = c.id;
             renderList();
           }));

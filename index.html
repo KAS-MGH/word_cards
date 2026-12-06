@@ -11,6 +11,7 @@
       --color-*: initial;
       --color-primary: #9C74E3;
       --color-on-primary: #1A1525;
+      --color-on-primary-button: #F8F6FC;
       --color-primary-strong: #6A43B5;
       --color-primary-container: #E9DDFF;
       --color-on-primary-container: #2A1060;
@@ -20,6 +21,10 @@
       --color-on-tertiary-container: #2A2438;
       --color-error: #A63D3D;
       --color-on-error: #F8F6FC;
+      --color-delete: #E8884A;
+      --color-on-delete: #2A2438;
+      --color-edit: #3FB5A8;
+      --color-on-edit: #2A2438;
       --color-error-container: #F9DEDC;
       --color-on-error-container: #5F1414;
       --color-surface: #EFEBF7;
@@ -93,13 +98,13 @@
     <p id="tts-msg" class="error m-0 rounded-sm bg-error-container px-4 py-2 font-semibold text-on-error-container mb-2" role="status" hidden></p>
 
     <div id="view-train" class="md:mx-auto md:max-w-180" hidden>
-      <button type="button" id="btn-dir" class="btn btn-light dir">Слово → перевод</button>
+      <button type="button" id="btn-dir" class="min-h-11 cursor-pointer rounded-sm border px-4 py-2 text-body font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong disabled:cursor-not-allowed disabled:border-outline-variant disabled:bg-outline-variant disabled:text-on-surface-variant w-full border-outline-variant bg-secondary-container text-on-secondary-container enabled:hover:bg-secondary-container/70 enabled:hover:shadow-level1 enabled:active:bg-outline-variant mb-4">Слово → перевод</button>
       <div id="tag-bar-train" class="tag-bar mb-4 flex flex-wrap gap-2" hidden></div>
       <p id="repeat-label" class="repeat-label my-2 text-center font-bold text-on-surface" hidden>Повтор сложных</p>
       <p id="train-empty" class="hint py-6 text-center text-on-surface" hidden>Добавьте первую карточку</p>
       <div id="train-done" hidden>
         <p class="hint py-6 text-center text-on-surface">На сегодня всё повторено</p>
-        <button type="button" id="btn-practice" class="btn">Тренировать всё равно</button>
+        <button type="button" id="btn-practice" class="min-h-11 cursor-pointer rounded-sm border px-4 py-2 text-body font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong disabled:cursor-not-allowed disabled:border-outline-variant disabled:bg-outline-variant disabled:text-on-surface-variant w-full border-primary bg-primary text-on-primary-button enabled:hover:bg-primary/85 enabled:hover:shadow-level1 enabled:active:bg-primary/70">Тренировать всё равно</button>
       </div>
       <section id="train-summary" class="summary rounded-md border border-outline-variant bg-surface-container p-4 text-on-surface shadow-level1" hidden>
         <h2 class="mb-2 text-title font-semibold">Итог сессии</h2>
@@ -121,9 +126,9 @@
           <h3 class="mt-4 mb-1 text-body font-semibold">Сложные слова</h3>
           <ul id="sum-hard" class="hard-list mb-4 list-disc pl-6"></ul>
         </div>
-        <div class="row mt-4 flex gap-2">
-          <button type="button" id="btn-repeat" class="btn btn-light" hidden>Повторить сложные</button>
-          <button type="button" id="btn-new" class="btn">Новая сессия</button>
+        <div class="row mt-4 flex gap-2 *:flex-1">
+          <button type="button" id="btn-repeat" class="min-h-11 cursor-pointer rounded-sm border px-4 py-2 text-body font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong disabled:cursor-not-allowed disabled:border-outline-variant disabled:bg-outline-variant disabled:text-on-surface-variant w-full border-outline-variant bg-secondary-container text-on-secondary-container enabled:hover:bg-secondary-container/70 enabled:hover:shadow-level1 enabled:active:bg-outline-variant" hidden>Повторить сложные</button>
+          <button type="button" id="btn-new" class="min-h-11 cursor-pointer rounded-sm border px-4 py-2 text-body font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong disabled:cursor-not-allowed disabled:border-outline-variant disabled:bg-outline-variant disabled:text-on-surface-variant w-full border-primary bg-primary text-on-primary-button enabled:hover:bg-primary/85 enabled:hover:shadow-level1 enabled:active:bg-primary/70">Новая сессия</button>
         </div>
       </section>
       <div id="mini-map" class="markers mini-map mt-2 mb-4 flex flex-wrap gap-2 rounded-md bg-surface-container p-2 shadow-level1" role="group" aria-label="Мини-карта колоды" hidden></div>
@@ -145,11 +150,11 @@
             <span id="card-note" class="card-ex card-note-text text-center text-body whitespace-pre-wrap wrap-anywhere"></span>
           </span>
         </button>
-        <button type="button" id="btn-speak" class="btn btn-light speak" hidden>🔊 Слушать</button>
-        <button type="button" id="btn-show" class="btn">Показать</button>
-        <div id="answer-btns" class="row flex gap-2" hidden>
-          <button type="button" id="btn-unknown" class="btn btn-no">Не знаю</button>
-          <button type="button" id="btn-known" class="btn btn-yes">Знаю</button>
+        <button type="button" id="btn-speak" class="min-h-11 cursor-pointer rounded-sm border px-4 py-2 text-body font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong disabled:cursor-not-allowed disabled:border-outline-variant disabled:bg-outline-variant disabled:text-on-surface-variant w-full border-outline-variant bg-secondary-container text-on-secondary-container enabled:hover:bg-secondary-container/70 enabled:hover:shadow-level1 enabled:active:bg-outline-variant mb-4" hidden>🔊 Слушать</button>
+        <button type="button" id="btn-show" class="min-h-11 cursor-pointer rounded-sm border px-4 py-2 text-body font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong disabled:cursor-not-allowed disabled:border-outline-variant disabled:bg-outline-variant disabled:text-on-surface-variant w-full border-primary bg-primary text-on-primary-button enabled:hover:bg-primary/85 enabled:hover:shadow-level1 enabled:active:bg-primary/70">Показать</button>
+        <div id="answer-btns" class="row flex gap-2 *:flex-1" hidden>
+          <button type="button" id="btn-unknown" class="min-h-11 cursor-pointer rounded-sm border px-4 py-2 text-body font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong disabled:cursor-not-allowed disabled:border-outline-variant disabled:bg-outline-variant disabled:text-on-surface-variant w-full border-tertiary-container bg-tertiary-container text-on-tertiary-container enabled:hover:bg-tertiary-container/85 enabled:hover:shadow-level1 enabled:active:bg-tertiary-container/70">Не знаю</button>
+          <button type="button" id="btn-known" class="min-h-11 cursor-pointer rounded-sm border px-4 py-2 text-body font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong disabled:cursor-not-allowed disabled:border-outline-variant disabled:bg-outline-variant disabled:text-on-surface-variant w-full border-primary bg-primary text-on-primary-button enabled:hover:bg-primary/85 enabled:hover:shadow-level1 enabled:active:bg-primary/70">Знаю</button>
         </div>
       </div>
     </div>
@@ -160,7 +165,7 @@
         <form id="deck-form" class="form mb-4 flex flex-col gap-2" autocomplete="off">
           <label for="deck-in" class="sr-only">Название колоды</label>
           <input id="deck-in" class="w-full min-h-11 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong" type="text" placeholder="Название">
-          <button type="submit" class="btn">Создать</button>
+          <button type="submit" class="min-h-11 cursor-pointer rounded-sm border px-4 py-2 text-body font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong disabled:cursor-not-allowed disabled:border-outline-variant disabled:bg-outline-variant disabled:text-on-surface-variant w-full border-primary bg-primary text-on-primary-button enabled:hover:bg-primary/85 enabled:hover:shadow-level1 enabled:active:bg-primary/70">Создать</button>
           <p id="deck-error" class="error m-0 rounded-sm bg-error-container px-4 py-2 font-semibold text-on-error-container" hidden></p>
         </form>
         <ul id="deck-list" class="list grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] items-start gap-4"></ul>
@@ -197,7 +202,7 @@
         </div>
         <label for="in-tags" class="sr-only">Теги</label>
         <input id="in-tags" class="w-full min-h-11 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong" type="text" maxlength="200" placeholder="Тематики через запятую (необязательно)">
-        <button type="submit" class="btn">Добавить</button>
+        <button type="submit" class="min-h-11 cursor-pointer rounded-sm border px-4 py-2 text-body font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong disabled:cursor-not-allowed disabled:border-outline-variant disabled:bg-outline-variant disabled:text-on-surface-variant w-full border-primary bg-primary text-on-primary-button enabled:hover:bg-primary/85 enabled:hover:shadow-level1 enabled:active:bg-primary/70">Добавить</button>
         <p id="form-error" class="error m-0 rounded-sm bg-error-container px-4 py-2 font-semibold text-on-error-container" hidden></p>
         <p id="form-note" class="form-note m-0 rounded-sm border-2 border-primary bg-primary-container px-4 py-2 font-semibold text-on-primary-container" hidden></p>
       </form>
@@ -205,7 +210,7 @@
       <div class="search-row mb-4 flex gap-2">
         <label for="search" class="sr-only">Поиск</label>
         <input id="search" class="min-w-0 flex-1 w-full min-h-11 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong" type="search" placeholder="Поиск" autocomplete="off">
-        <button type="button" id="btn-reset" class="btn btn-light">Сбросить</button>
+        <button type="button" id="btn-reset" class="min-h-11 cursor-pointer rounded-sm border px-4 py-2 text-body font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong disabled:cursor-not-allowed disabled:border-outline-variant disabled:bg-outline-variant disabled:text-on-surface-variant w-auto border-outline-variant bg-secondary-container text-on-secondary-container enabled:hover:bg-secondary-container/70 enabled:hover:shadow-level1 enabled:active:bg-outline-variant">Сбросить</button>
       </div>
 
       <div id="legend" class="legend my-4 flex flex-wrap items-center justify-center gap-4 text-center text-label text-on-surface-variant" role="group" aria-label="Легенда"></div>
