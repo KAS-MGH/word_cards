@@ -92,7 +92,7 @@
     <h1 id="app-title" class="mt-2 mb-4 text-headline font-bold wrap-anywhere text-on-surface">Колода</h1>
   </header>
   <main>
-    <div id="deck-indicator" class="deck-indicator mb-4 px-4 py-2 rounded-md border border-outline-variant bg-surface-container text-on-surface shadow-level1" hidden>
+    <div id="deck-indicator" class="deck-indicator mb-4 px-4 py-2 rounded-md border border-outline-variant bg-surface-container text-on-surface shadow-level1 md:[&:has(~#view-train:not([hidden]))]:mx-auto md:[&:has(~#view-train:not([hidden]))]:max-w-180" hidden>
       <p class="deck-ind-name wrap-anywhere">Выбрана колода: <b id="deck-ind-name"></b></p>
       <div id="deck-top-progress" class="deck-progress my-2 md:max-w-sm"></div>
     </div>
@@ -123,7 +123,7 @@
           <li>Ответов всего: <b id="sum-answers"></b></li>
         </ul>
         <h3 class="mt-4 mb-1 text-body font-semibold wrap-anywhere">Колода: <span id="sum-deck-name"></span></h3>
-        <div id="sum-deck-progress" class="deck-progress my-2"></div>
+        <div id="sum-deck-progress" class="deck-progress my-2 md:max-w-sm"></div>
         <div id="sum-hard-box" hidden>
           <h3 class="mt-4 mb-1 text-body font-semibold">Сложные слова</h3>
           <ul id="sum-hard" class="hard-list mb-4 list-disc pl-6"></ul>

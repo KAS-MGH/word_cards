@@ -280,7 +280,7 @@
       bar.hidden = tags.length === 0;
       if (!tags.length) return;
       [null].concat(tags).forEach(function (t) {
-        var b = button(t === null ? 'Все' : t, btnCls(settings.activeTag === t ? B_PRIMARY : B_LIGHT, 'w-auto'), function () {
+        var b = button(t === null ? 'Все' : t, btnCls(settings.activeTag === t ? B_PRIMARY : B_LIGHT, 'w-auto') + ' min-w-11 max-w-full wrap-anywhere', function () {
           settings.activeTag = t;
           saveSettings();
           resetSession();
