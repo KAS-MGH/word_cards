@@ -179,18 +179,18 @@
     <section id="view-deck" hidden>
       <h2 class="sr-only">Слова колоды</h2>
       <form id="add-form" class="form mb-4 flex flex-col gap-2" autocomplete="off">
-        <div class="frow top flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-start">
+        <div class="frow top grid grid-cols-1 items-start gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto]">
           <label for="in-word" class="sr-only">Слово</label>
-          <input id="in-word" class="f-word min-w-0 sm:flex-[2_1_200px] w-full min-h-11 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong" type="text" maxlength="100" placeholder="Слово">
+          <input id="in-word" class="f-word min-w-0 w-full min-h-11 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong" type="text" maxlength="100" placeholder="Слово">
           <label for="in-lang" class="sr-only">Язык слова</label>
-          <select id="in-lang" class="min-w-0 sm:flex-[1_1_140px] w-full min-h-11 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"></select>
-          <div class="f-tr flex min-w-0 flex-col gap-2 sm:flex-[1_1_140px]">
+          <select id="in-lang" class="min-w-0 lg:w-auto w-full min-h-11 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"></select>
+          <div class="f-tr flex min-w-0 flex-col gap-2">
             <label for="in-tr" class="sr-only">Транскрипция</label>
             <input id="in-tr" class="w-full min-h-11 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong" type="text" maxlength="100" placeholder="Транскрипция">
             <div id="in-sugg" class="sugg flex flex-wrap gap-2" hidden></div>
           </div>
           <label for="in-pos" class="sr-only">Часть речи</label>
-          <select id="in-pos" class="min-w-0 sm:flex-[1_1_140px] w-full min-h-11 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"></select>
+          <select id="in-pos" class="min-w-0 lg:w-auto w-full min-h-11 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"></select>
         </div>
         <div class="frow mid grid grid-cols-1 items-start gap-2 sm:grid-cols-2">
           <label for="in-trans" class="sr-only">Перевод</label>
