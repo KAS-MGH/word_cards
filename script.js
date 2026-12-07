@@ -879,7 +879,7 @@
     if (showEx) fillExample($('card-ex'), ex, card.word);
 
     var tr = card.transcription || '';
-    var pos = labelOf(POS, card.pos || '');
+    var pos = card.pos ? labelOf(POS, card.pos) : '';
     $('card-tr').textContent = wordVisible ? (card.accent ? accentLabel(card.accent) + ' ' : '') + tr : '';
     $('card-pos').textContent = wordVisible ? pos : '';
     $('card-tr').hidden = !(wordVisible && tr);
@@ -995,7 +995,7 @@
 
       if (c.id === editingId) {
         var w = document.createElement('input');
-        w.className = FIELD + ' f-word min-w-0 flex-[2_1_200px]';
+        w.className = FIELD + ' f-word';
         w.maxLength = 100;
         w.value = c.word;
         w.setAttribute('aria-label', 'Слово');
@@ -1011,7 +1011,7 @@
         x.placeholder = 'Пример (необязательно)';
         x.setAttribute('aria-label', 'Пример');
         var lg = document.createElement('select');
-        lg.className = FIELD + ' min-w-0 flex-[1_1_140px]';
+        lg.className = FIELD;
         lg.setAttribute('aria-label', 'Язык слова');
         makeSelect(lg, LANGS, c.lang);
         var tn = document.createElement('input');
@@ -1021,7 +1021,7 @@
         tn.placeholder = 'Транскрипция';
         tn.setAttribute('aria-label', 'Транскрипция');
         var ps = document.createElement('select');
-        ps.className = FIELD + ' min-w-0 flex-[1_1_140px]';
+        ps.className = FIELD;
         ps.setAttribute('aria-label', 'Часть речи');
         makeSelect(ps, POS, c.pos);
         var nt2 = document.createElement('textarea');
@@ -1085,14 +1085,14 @@
         tn.addEventListener('input', function () { acc2 = ''; });
         refresh();
         var topRow = document.createElement('div');
-        topRow.className = 'frow top flex flex-wrap items-start gap-2';
+        topRow.className = 'frow top flex flex-col gap-2';
         var trCol = document.createElement('div');
-        trCol.className = 'f-tr flex min-w-0 flex-[1_1_140px] flex-col gap-2';
+        trCol.className = 'f-tr flex min-w-0 flex-col gap-2';
         trCol.appendChild(tn);
         trCol.appendChild(sg);
         [w, lg, trCol, ps].forEach(function (el) { topRow.appendChild(el); });
         var midRow = document.createElement('div');
-        midRow.className = 'frow mid grid grid-cols-2 items-start gap-2 max-[420px]:grid-cols-1';
+        midRow.className = 'frow mid flex flex-col gap-2';
         var colR = document.createElement('div');
         colR.className = 'fcol flex flex-col gap-2';
         colR.appendChild(x);
@@ -1130,7 +1130,7 @@
           trs.textContent = (c.accent ? accentLabel(c.accent) + ' ' : '') + c.transcription;
           head.appendChild(trs);
         }
-        var posLabel = labelOf(POS, c.pos || '');
+        var posLabel = c.pos ? labelOf(POS, c.pos) : '';
         if (posLabel) {
           var pc = document.createElement('span');
           pc.className = CHIP;
@@ -1140,7 +1140,7 @@
         head.appendChild(button('🔊 Слушать', btnCls(B_LIGHT, 'w-auto') + ' ml-auto', function () { speak(c, li); }));
         text.appendChild(head);
         var mid = document.createElement('div');
-        mid.className = 'item-mid grid grid-cols-2 items-start gap-4 max-[420px]:grid-cols-1';
+        mid.className = 'item-mid grid grid-cols-1 items-start gap-4 sm:grid-cols-2 md:grid-cols-1';
         mid.appendChild(s);
         var right = document.createElement('div');
         right.className = 'item-right flex flex-col gap-2';
