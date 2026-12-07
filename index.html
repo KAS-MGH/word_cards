@@ -25,6 +25,8 @@
       --color-on-delete: #2A2438;
       --color-edit: #3FB5A8;
       --color-on-edit: #2A2438;
+      --color-start: #D07F99;
+      --color-on-start: #2A2438;
       --color-error-container: #F9DEDC;
       --color-on-error-container: #5F1414;
       --color-surface: #EFEBF7;
@@ -159,15 +161,15 @@
       </div>
     </div>
 
-    <section id="view-decks" class="group md:[&.panel-open]:grid md:[&.panel-open]:grid-cols-[1fr_340px] md:[&.panel-open]:items-start md:[&.panel-open]:gap-4">
+    <section id="view-decks" class="group md:[&.panel-open]:grid md:[&.panel-open]:grid-cols-[1fr_340px] md:[&.panel-open]:items-start md:[&.panel-open]:gap-x-4">
       <h2 class="sr-only">Колоды</h2>
-      <div class="map-main min-w-0 max-md:group-[.panel-open]:pb-[52vh]">
-        <form id="deck-form" class="form mb-4 flex flex-col gap-2" autocomplete="off">
+        <form id="deck-form" class="form mb-4 flex flex-col gap-2 md:col-span-full" autocomplete="off">
           <label for="deck-in" class="sr-only">Название колоды</label>
           <input id="deck-in" class="w-full min-h-11 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong" type="text" placeholder="Название">
           <button type="submit" class="min-h-11 cursor-pointer rounded-sm border px-4 py-2 text-body font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong disabled:cursor-not-allowed disabled:border-outline-variant disabled:bg-outline-variant disabled:text-on-surface-variant w-full border-primary bg-primary text-on-primary-button enabled:hover:bg-primary/85 enabled:hover:shadow-level1 enabled:active:bg-primary/70">Создать</button>
           <p id="deck-error" class="error m-0 rounded-sm bg-error-container px-4 py-2 font-semibold text-on-error-container" hidden></p>
         </form>
+      <div class="map-main min-w-0 max-md:group-[.panel-open]:pb-[52vh]">
         <ul id="deck-list" class="list grid grid-cols-1 items-start gap-4 sm:grid-cols-2 md:group-[.panel-open]:grid-cols-1 lg:grid-cols-3 lg:group-[.panel-open]:grid-cols-2"></ul>
         <div id="map-legend" class="legend my-4 flex flex-wrap items-center justify-center gap-4 text-center text-label text-on-surface-variant" role="group" aria-label="Легенда"></div>
       </div>

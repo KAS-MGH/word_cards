@@ -54,6 +54,8 @@
   var B_ERROR = 'border-delete bg-delete text-on-delete enabled:hover:bg-delete/85 enabled:hover:shadow-level1 enabled:active:bg-delete/70';
   var B_EDIT = 'border-edit bg-edit text-on-edit enabled:hover:bg-edit/85 enabled:hover:shadow-level1 enabled:active:bg-edit/70';
   var B_LIGHT = 'border-outline-variant bg-secondary-container text-on-secondary-container enabled:hover:bg-secondary-container/70 enabled:hover:shadow-level1 enabled:active:bg-outline-variant';
+  var B_START = 'border-start bg-start text-on-start enabled:hover:bg-start/85 enabled:hover:shadow-level1 enabled:active:bg-start/70';
+  var PANEL_LIMIT = 30;  // сколько слов показывать в панели колоды
   // ширина: 'w-full' по умолчанию, 'w-auto' для тегов, подсказок и кнопки в заголовке слова
   function btnCls(color, width) { return BTN + ' ' + (width || 'w-full') + ' ' + color; }
   var LEGEND_ITEM = 'legend-item inline-flex items-center gap-2';
@@ -586,31 +588,42 @@
     var n = deckCount(k.id);
 
     var title = document.createElement('h2');
-    title.className = 'panel-title mb-2 text-title font-semibold';
+    title.className = 'panel-title min-w-0 flex-1 self-center text-title font-semibold';
     title.textContent = k.name;
-    pn.appendChild(title);
+    var close = button('✕', 'panel-close min-h-11 min-w-11 flex-none cursor-pointer rounded-full text-title text-on-surface hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-primary-strong', closePanel);
+    close.setAttribute('aria-label', 'Закрыть');
+    close.title = 'Закрыть';
+    var top = document.createElement('div');
+    // шапка с ✕ закреплена: остаётся на месте при прокрутке панели
+    top.className = 'panel-head sticky -top-4 z-1 -mx-4 -mt-4 mb-2 flex items-start gap-2 bg-surface-container px-4 pt-4 pb-2';
+    top.appendChild(title);
+    top.appendChild(close);
+    pn.appendChild(top);
     var prog = document.createElement('div');
     prog.className = 'deck-progress my-2';
     fillProgress(prog, k.id);
     pn.appendChild(prog);
 
     var words = document.createElement('ul');
-    words.className = 'panel-words my-2 mb-4 flex flex-col gap-2';
-    data.cards.forEach(function (c) {
-      if (c.deck !== k.id) return;
+    words.className = 'panel-words my-2 mb-4 grid grid-cols-2 gap-2';
+    data.cards.filter(function (c) { return c.deck === k.id; }).slice(0, PANEL_LIMIT).forEach(function (c) {
       var li = document.createElement('li');
-      li.className = 'flex flex-wrap items-center gap-2';
+      li.className = 'flex min-w-0 items-center gap-2';
       li.appendChild(makeMarker(c.box, 24, c.word));
       var w = document.createElement('b');
+      w.className = 'min-w-0';
       w.textContent = c.word;
-      var t = document.createElement('span');
-      t.className = 'text-on-surface-variant';
-      t.textContent = c.translation;
       li.appendChild(w);
-      li.appendChild(t);
       words.appendChild(li);
     });
     if (words.childNodes.length) pn.appendChild(words);
+    var rest = n - PANEL_LIMIT;
+    if (rest > 0) {
+      var more = document.createElement('p');
+      more.className = 'panel-more mb-4 ' + SMALL;
+      more.textContent = 'и ещё ' + rest + ' ' + plural(rest, 'слово', 'слова', 'слов');
+      pn.appendChild(more);
+    }
 
     var box = document.createElement('div');
     box.className = 'panel-actions flex flex-col gap-2';
@@ -655,7 +668,7 @@
         showTab('deck');
         $('in-word').focus();
       }));
-      box.appendChild(button('Начать тренировку', btnCls(B_PRIMARY), function () { showTab('train'); }));
+      box.appendChild(button('Начать тренировку', btnCls(B_START),function () { showTab('train'); }));
       box.appendChild(button('Редактировать колоду', btnCls(B_EDIT), function () {
         deckEditId = k.id;
         deckConfirmId = null;
@@ -673,7 +686,6 @@
         last.textContent = 'Нужна хотя бы одна колода';
         box.appendChild(last);
       }
-      box.appendChild(button('Закрыть', btnCls(B_LIGHT), closePanel));
     }
     pn.appendChild(box);
   }
