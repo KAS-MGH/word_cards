@@ -1346,8 +1346,16 @@
     addAccent = '';
     $('in-word').focus();
     renderList();
-    if (!inScope(data.cards[data.cards.length - 1])) {
-      $('form-note').textContent = 'Добавлено вне выбранной темы — нажмите «Все», чтобы увидеть';
+    // новое слово могли скрыть тема, поиск или оба сразу — говорим, что нажать
+    var last = data.cards[data.cards.length - 1];
+    var offTag = !inScope(last);
+    var offSearch = !matches(last, query.trim().toLowerCase());
+    if (offTag || offSearch) {
+      $('form-note').textContent = offTag && offSearch
+        ? 'Добавлено вне выбранной темы и поиска — нажмите «Все» и «Сбросить», чтобы увидеть'
+        : offTag
+          ? 'Добавлено вне выбранной темы — нажмите «Все», чтобы увидеть'
+          : 'Добавлено, но скрыто поиском — нажмите «Сбросить», чтобы увидеть';
       $('form-note').hidden = false;
     }
     refreshAddHelpers();
