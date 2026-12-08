@@ -1326,16 +1326,7 @@
     settings.lastLang = $('in-lang').value;
     saveSettings();
     save();
-    // новая карточка попадает в тренировку: в идущую сессию — в конец очереди, после итога — новая сессия
-    if (sessionQ && !repeatMode) {
-      var added = data.cards[data.cards.length - 1];
-      if (!sessionQ.length) {
-        resetSession();
-      } else if (inScope(added)) {
-        sessionQ.push(added.id);
-        stats.total++;
-      }
-    }
+    takeIntoSession(data.cards[data.cards.length - 1]);
     $('in-word').value = '';
     $('in-trans').value = '';
     $('in-example').value = '';
@@ -1361,11 +1352,27 @@
     refreshAddHelpers();
   }
 
+  // новая карточка попадает в тренировку: в идущую сессию — в конец очереди (кроме повтора сложных),
+  // после итога (в том числе итога повтора) — новая сессия
+  function takeIntoSession(card) {
+    if (!sessionQ) return;
+    if (!sessionQ.length) {
+      resetSession();
+    } else if (!repeatMode && inScope(card)) {
+      sessionQ.push(card.id);
+      stats.total++;
+    }
+  }
+
   // ---------- другая вкладка ----------
   // слова или колоды изменили в другой вкладке: берём свежие, чтобы не затереть их при сохранении
   function reloadData(e) {
     if (e.key !== KEY && e.key !== null) return;
+    var had = {};
+    data.cards.forEach(function (c) { had[c.id] = true; });
     data = load();
+    // слова, добавленные в другой вкладке в выбранную здесь колоду
+    deckCards().forEach(function (c) { if (!had[c.id]) takeIntoSession(c); });
     renderDeckName();
     // открытую форму изменения не перерисовываем, иначе пропадёт набранный текст
     if (!$('view-train').hidden) renderTrain();
