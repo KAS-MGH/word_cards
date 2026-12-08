@@ -56,7 +56,7 @@
   var B_EDIT = 'border-edit bg-edit text-on-edit enabled:hover:bg-edit/85 enabled:hover:shadow-level1 enabled:active:bg-edit/70';
   var B_LIGHT = 'border-outline-variant bg-secondary-container text-on-secondary-container enabled:hover:bg-secondary-container/70 enabled:hover:shadow-level1 enabled:active:bg-outline-variant';
   var B_START = 'border-start bg-start text-on-start enabled:hover:bg-start/85 enabled:hover:shadow-level1 enabled:active:bg-start/70';
-  var PANEL_LIMIT = 30;  // сколько слов показывать в панели колоды
+  var PANEL_LIMIT = 30;  // сколько слов показывать в панели подборки
   // ширина: 'w-full' по умолчанию, 'w-auto' для тегов, подсказок и кнопки в заголовке слова
   function btnCls(color, width) { return BTN + ' ' + (width || 'w-full') + ' ' + color; }
   var LEGEND_ITEM = 'legend-item inline-flex items-center gap-2';
@@ -92,7 +92,7 @@
             c.id = Date.now().toString(36) + i + Math.random().toString(36).slice(2, 6);
           }
           normalizeCard(c);
-          // нет колоды или такой колоды нет — первая колода (спецификация 006)
+          // нет подборки или такой подборки нет — первая подборка (спецификация 006)
           if (!decks.some(function (k) { return k.id === c.deck; })) c.deck = decks[0].id;
         });
         return { cards: good, step: d.step || 0, decks: decks };
@@ -101,7 +101,7 @@
     return { cards: [], step: 0, decks: normalizeDecks(null) };
   }
 
-  // всегда есть хотя бы одна колода; повреждённые записи отбрасываются
+  // всегда есть хотя бы одна подборка; повреждённые записи отбрасываются
   function normalizeDecks(list) {
     var out = [];
     if (Array.isArray(list)) {
@@ -116,7 +116,7 @@
     return out;
   }
 
-  // активная колода: сохранённая или первая
+  // активная подборка: сохранённая или первая
   function activeDeck() {
     for (var i = 0; i < data.decks.length; i++) {
       if (data.decks[i].id === settings.activeDeck) return data.decks[i];
@@ -124,13 +124,13 @@
     return data.decks[0];
   }
 
-  // карточки активной колоды: всё остальное работает только с ними
+  // карточки активной подборки: всё остальное работает только с ними
   function deckCards() {
     var id = activeDeck().id;
     return data.cards.filter(function (c) { return c.deck === id; });
   }
 
-  // индикатор выбранной колоды (вместо списка сверху)
+  // индикатор выбранной подборки (вместо списка сверху)
   function renderDeckName() {
     $('deck-ind-name').textContent = activeDeck().name;
     renderTopProgress();
@@ -434,7 +434,7 @@
     $('view-decks').hidden = name !== 'map';
     document.querySelector('.app').classList.toggle('wide', name === 'map');
     $('deck-indicator').hidden = name === 'map';
-    $('app-title').textContent = name === 'map' ? 'Колода' : (train ? 'Тренировка' : 'Карточки слов');
+    $('app-title').textContent = name === 'map' ? 'Подборки' : (train ? 'Тренировка' : 'Карточки слов');
     $('tab-train').classList.toggle('active', train);
     $('tab-deck').classList.toggle('active', name === 'deck');
     $('tab-map').classList.toggle('active', name === 'map');
@@ -450,9 +450,9 @@
     else { renderList(); }
   }
 
-  // ---------- колоды (спецификация 006) ----------
-  var deckEditId = null;     // колода, которую переименовывают
-  var deckConfirmId = null;  // колода, ожидающая подтверждения удаления
+  // ---------- подборки (спецификация 006) ----------
+  var deckEditId = null;     // подборка, которую переименовывают
+  var deckConfirmId = null;  // подборка, ожидающая подтверждения удаления
 
   function plural(n, one, few, many) {
     var m10 = n % 10, m100 = n % 100;
@@ -471,7 +471,7 @@
     if (name.length > 30) return 'Не больше 30 символов';
     var n = name.toLowerCase();
     var dup = data.decks.some(function (k) { return k.id !== exceptId && k.name.trim().toLowerCase() === n; });
-    return dup ? 'Такая колода уже есть' : '';
+    return dup ? 'Такая подборка уже есть' : '';
   }
 
   function renderLegend() {
@@ -504,7 +504,7 @@
     ml.appendChild(mt);
   }
 
-  var panelOpen = false;     // панель выбранной колоды открыта (только в памяти)
+  var panelOpen = false;     // панель выбранной подборки открыта (только в памяти)
 
   function renderDecks() {
     var list = $('deck-list');
@@ -521,7 +521,7 @@
         (isAct ? ' region-active outline-2 outline-offset-2 outline-primary-strong' : '');
       li.tabIndex = 0;
       li.setAttribute('role', 'button');
-      li.setAttribute('aria-label', 'Колода ' + k.name);
+      li.setAttribute('aria-label', 'Подборка ' + k.name);
       li.setAttribute('aria-pressed', isAct ? 'true' : 'false');
       var head = document.createElement('div');
       head.className = 'item-top flex flex-wrap items-center gap-2';
@@ -565,7 +565,7 @@
     renderPanel();
   }
 
-  // нажатие на регион: колода становится активной, открывается панель; тренировка не начинается
+  // нажатие на регион: подборка становится активной, открывается панель; тренировка не начинается
   function selectRegion(id) {
     deckEditId = null;
     deckConfirmId = null;
@@ -581,7 +581,7 @@
     renderDecks();
   }
 
-  // панель выбранной колоды: справа на десктопе, снизу на телефоне
+  // панель выбранной подборки: справа на десктопе, снизу на телефоне
   function renderPanel() {
     var pn = $('deck-panel');
     pn.textContent = '';
@@ -655,13 +655,13 @@
       row.appendChild(button('Сохранить', btnCls(B_PRIMARY), doSave));
       row.appendChild(button('Отмена', btnCls(B_LIGHT), function () { deckEditId = null; renderDecks(); }));
       box.appendChild(inp);
-      addLabel(inp, 'edit-deck-name', 'Название колоды');
+      addLabel(inp, 'edit-deck-name', 'Название подборки');
       box.appendChild(err);
       box.appendChild(row);
     } else if (deckConfirmId === k.id) {
       var q = document.createElement('p');
       q.className = 'deck-q m-0 font-semibold wrap-anywhere';
-      q.textContent = 'Удалить колоду и ' + n + ' ' + plural(n, 'карточку', 'карточки', 'карточек') + '?';
+      q.textContent = 'Удалить подборку и ' + n + ' ' + plural(n, 'карточку', 'карточки', 'карточек') + '?';
       var row3 = document.createElement('div');
       row3.className = ROW;
       row3.appendChild(button('Да, удалить', btnCls(B_ERROR), function () { deleteDeck(k.id); }));
@@ -676,13 +676,13 @@
         $('in-word').focus();
       }));
       box.appendChild(button('Начать тренировку', btnCls(B_START),function () { showTab('train'); }));
-      box.appendChild(button('Редактировать колоду', btnCls(B_EDIT), function () {
+      box.appendChild(button('Редактировать подборку', btnCls(B_EDIT), function () {
         deckEditId = k.id;
         deckConfirmId = null;
         renderDecks();
       }));
       if (data.decks.length > 1) {
-        box.appendChild(button('Удалить колоду', btnCls(B_ERROR), function () {
+        box.appendChild(button('Удалить', btnCls(B_ERROR), function () {
           deckConfirmId = k.id;
           deckEditId = null;
           renderDecks();
@@ -690,7 +690,7 @@
       } else {
         var last = document.createElement('p');
         last.className = SMALL;
-        last.textContent = 'Нужна хотя бы одна колода';
+        last.textContent = 'Нужна хотя бы одна подборка';
         box.appendChild(last);
       }
     }
@@ -805,7 +805,7 @@
     flipped = false;
   }
 
-  // мини-карта выбранной колоды: один ряд маркеров, текущее слово — в кольце
+  // мини-карта выбранной подборки: один ряд маркеров, текущее слово — в кольце
   var miniCur = null;   // для перерисовки при смене ширины
   var miniWidth = 0;
   function renderMiniMap(curId) {
@@ -997,7 +997,7 @@
     renderTrain();
   }
 
-  // ---------- колода ----------
+  // ---------- подборка ----------
   // скрытая подпись label перед полем; поле уже должно стоять внутри своего блока
   function addLabel(field, id, text) {
     var l = document.createElement('label');
@@ -1401,13 +1401,13 @@
   }
 
   // ---------- другая вкладка ----------
-  // слова или колоды изменили в другой вкладке: берём свежие, чтобы не затереть их при сохранении
+  // слова или подборки изменили в другой вкладке: берём свежие, чтобы не затереть их при сохранении
   function reloadData(e) {
     if (e.key !== KEY && e.key !== null) return;
     var had = {};
     data.cards.forEach(function (c) { had[c.id] = true; });
     data = load();
-    // слова, добавленные в другой вкладке в выбранную здесь колоду
+    // слова, добавленные в другой вкладке в выбранную здесь подборку
     deckCards().forEach(function (c) { if (!had[c.id]) takeIntoSession(c); });
     renderDeckName();
     // открытую форму изменения не перерисовываем, иначе пропадёт набранный текст
