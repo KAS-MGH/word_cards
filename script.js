@@ -635,7 +635,6 @@
       var inp = document.createElement('input');
       inp.className = FIELD;
       inp.value = k.name;
-      inp.setAttribute('aria-label', 'Название колоды');
       var err = document.createElement('p');
       err.className = ERR;
       err.hidden = true;
@@ -656,6 +655,7 @@
       row.appendChild(button('Сохранить', btnCls(B_PRIMARY), doSave));
       row.appendChild(button('Отмена', btnCls(B_LIGHT), function () { deckEditId = null; renderDecks(); }));
       box.appendChild(inp);
+      addLabel(inp, 'edit-deck-name', 'Название колоды');
       box.appendChild(err);
       box.appendChild(row);
     } else if (deckConfirmId === k.id) {
@@ -996,6 +996,16 @@
   }
 
   // ---------- колода ----------
+  // скрытая подпись label перед полем; поле уже должно стоять внутри своего блока
+  function addLabel(field, id, text) {
+    var l = document.createElement('label');
+    field.id = id;
+    l.htmlFor = id;
+    l.className = 'sr-only';
+    l.textContent = text;
+    field.parentNode.insertBefore(l, field);
+  }
+
   function matches(c, q) {
     if (!q) return true;
     return (c.word + '\n' + c.translation + '\n' + (c.example || '') + '\n' + (c.note || '') + '\n' +
@@ -1029,31 +1039,25 @@
         w.className = FIELD + ' f-word';
         w.maxLength = 100;
         w.value = c.word;
-        w.setAttribute('aria-label', 'Слово');
         var t = document.createElement('input');
         t.className = FIELD;
         t.maxLength = 200;
         t.value = c.translation;
-        t.setAttribute('aria-label', 'Перевод');
         var x = document.createElement('input');
         x.className = FIELD;
         x.maxLength = 300;
         x.value = c.example || '';
         x.placeholder = 'Пример (необязательно)';
-        x.setAttribute('aria-label', 'Пример');
         var lg = document.createElement('select');
         lg.className = FIELD;
-        lg.setAttribute('aria-label', 'Язык слова');
         makeSelect(lg, LANGS, c.lang);
         var tn = document.createElement('input');
         tn.className = FIELD;
         tn.maxLength = 100;
         tn.value = c.transcription || '';
         tn.placeholder = 'Транскрипция';
-        tn.setAttribute('aria-label', 'Транскрипция');
         var ps = document.createElement('select');
         ps.className = FIELD;
-        ps.setAttribute('aria-label', 'Часть речи');
         makeSelect(ps, POS, c.pos);
         var nt2 = document.createElement('textarea');
         nt2.className = AREA;
@@ -1061,13 +1065,11 @@
         nt2.rows = 2;
         nt2.value = c.note || '';
         nt2.placeholder = 'Моя заметка (необязательно)';
-        nt2.setAttribute('aria-label', 'Моя заметка');
         var tg = document.createElement('input');
         tg.className = FIELD;
         tg.maxLength = 200;
         tg.value = tagsOf(c).join(', ');
         tg.placeholder = 'Тематики через запятую (необязательно)';
-        tg.setAttribute('aria-label', 'Теги');
         var acc2 = c.accent || '';
         var err = document.createElement('p');
         err.className = ERR;
@@ -1137,6 +1139,14 @@
         li.appendChild(tg);
         li.appendChild(err);
         li.appendChild(row);
+        addLabel(w, 'edit-word', 'Слово');
+        addLabel(lg, 'edit-lang', 'Язык слова');
+        addLabel(tn, 'edit-tr', 'Транскрипция');
+        addLabel(ps, 'edit-pos', 'Часть речи');
+        addLabel(t, 'edit-trans', 'Перевод');
+        addLabel(x, 'edit-example', 'Пример');
+        addLabel(nt2, 'edit-note', 'Моя заметка');
+        addLabel(tg, 'edit-tags', 'Теги');
       } else {
         var text = document.createElement('div');
         text.className = 'item-text flex flex-col gap-2 wrap-anywhere';
