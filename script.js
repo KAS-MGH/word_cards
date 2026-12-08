@@ -609,7 +609,7 @@
     pn.appendChild(prog);
 
     var words = document.createElement('ul');
-    words.className = 'panel-words my-2 mb-4 grid grid-cols-2 gap-2';
+    words.className = 'panel-words my-2 mb-4 grid grid-cols-2 gap-2 max-md:[@media(max-height:500px)]:order-1';
     data.cards.filter(function (c) { return c.deck === k.id; }).slice(0, PANEL_LIMIT).forEach(function (c) {
       var li = document.createElement('li');
       li.className = 'flex min-w-0 items-center gap-2';
@@ -624,7 +624,7 @@
     var rest = n - PANEL_LIMIT;
     if (rest > 0) {
       var more = document.createElement('p');
-      more.className = 'panel-more mb-4 ' + SMALL;
+      more.className = 'panel-more mb-4 max-md:[@media(max-height:500px)]:order-2 ' + SMALL;
       more.textContent = 'и ещё ' + rest + ' ' + plural(rest, 'слово', 'слова', 'слов');
       pn.appendChild(more);
     }
@@ -669,6 +669,8 @@
       box.appendChild(q);
       box.appendChild(row3);
     } else {
+      // низкий экран (телефон боком): кнопки в два ряда
+      box.className += ' max-md:[@media(max-height:500px)]:grid max-md:[@media(max-height:500px)]:grid-cols-2';
       box.appendChild(button('Добавить слово', btnCls(B_TERTIARY),function () {
         showTab('deck');
         $('in-word').focus();

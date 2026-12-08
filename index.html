@@ -173,7 +173,7 @@
         <ul id="deck-list" class="list grid grid-cols-1 items-start gap-4 sm:grid-cols-2 md:group-[.panel-open]:grid-cols-1 lg:grid-cols-3 lg:group-[.panel-open]:grid-cols-2"></ul>
         <div id="map-legend" class="legend my-4 flex flex-wrap items-center justify-center gap-4 text-center text-label text-on-surface-variant" role="group" aria-label="Легенда"></div>
       </div>
-      <aside id="deck-panel" class="deck-panel overflow-y-auto rounded-lg border border-outline bg-surface-container p-4 text-on-surface shadow-level2 wrap-anywhere max-md:fixed max-md:inset-x-2 max-md:bottom-22 max-md:z-9 max-md:max-h-[50vh] md:sticky md:top-4 md:max-h-[calc(100vh-32px)]" aria-label="Панель колоды" hidden></aside>
+      <aside id="deck-panel" class="deck-panel overflow-y-auto rounded-lg border border-outline bg-surface-container p-4 text-on-surface shadow-level2 wrap-anywhere max-md:fixed max-md:inset-x-2 max-md:bottom-22 max-md:z-9 max-md:max-h-[50vh] max-md:[@media(max-height:500px)]:max-h-[calc(100dvh-96px)] max-md:[@media(max-height:500px)]:flex max-md:[@media(max-height:500px)]:flex-col md:sticky md:top-4 md:max-h-[calc(100vh-32px)]" aria-label="Панель колоды" hidden></aside>
     </section>
 
     <section id="view-deck" hidden>
