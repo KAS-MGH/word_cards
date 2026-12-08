@@ -639,7 +639,8 @@
         var nm = inp.value.trim();
         var msg = deckNameError(nm, k.id);
         if (msg) { err.textContent = msg; err.hidden = false; return; }
-        k.name = nm;
+        // пока форма была открыта, данные могла обновить другая вкладка — берём свежую запись
+        data.decks.filter(function (d) { return d.id === k.id; })[0].name = nm;
         deckEditId = null;
         save();
         renderDeckName();
@@ -1055,15 +1056,17 @@
             err.hidden = false;
             return;
           }
-          c.word = nw;
-          c.translation = nt;
-          c.example = nx;
-          c.lang = lg.value;
-          c.transcription = tn.value.trim();
-          c.accent = c.transcription ? acc2 : '';
-          c.pos = ps.value;
-          c.note = nt2.value.trim();
-          c.tags = parseTags(tg.value);
+          // пока форма была открыта, данные могла обновить другая вкладка — берём свежую запись
+          var card = findCard(c.id);
+          card.word = nw;
+          card.translation = nt;
+          card.example = nx;
+          card.lang = lg.value;
+          card.transcription = tn.value.trim();
+          card.accent = card.transcription ? acc2 : '';
+          card.pos = ps.value;
+          card.note = nt2.value.trim();
+          card.tags = parseTags(tg.value);
           save();
           editingId = null;
           renderList();
@@ -1343,7 +1346,21 @@
     refreshAddHelpers();
   }
 
+  // ---------- другая вкладка ----------
+  // слова или колоды изменили в другой вкладке: берём свежие, чтобы не затереть их при сохранении
+  function reloadData(e) {
+    if (e.key !== KEY && e.key !== null) return;
+    data = load();
+    renderDeckName();
+    // открытую форму изменения не перерисовываем, иначе пропадёт набранный текст
+    if (!$('view-train').hidden) renderTrain();
+    else if (!$('view-decks').hidden) {
+      if (!data.decks.some(function (k) { return k.id === deckEditId; })) renderDecks();
+    } else if (!findCard(editingId)) renderList();
+  }
+
   // ---------- запуск ----------
+  window.addEventListener('storage', reloadData);
   $('tab-train').addEventListener('click', function () { showTab('train'); });
   $('tab-deck').addEventListener('click', function () { showTab('deck'); });
   $('tab-map').addEventListener('click', function () { showTab('map'); });
