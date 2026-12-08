@@ -442,6 +442,9 @@
     confirmId = null;
     deckEditId = null;
     deckConfirmId = null;
+    // старые красные сообщения не переживают переход между вкладками
+    $('form-error').hidden = true;
+    $('deck-error').hidden = true;
     if (train) { current = null; renderTrain(); }
     else if (name === 'map') { renderDecks(); }
     else { renderList(); }
