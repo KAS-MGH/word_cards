@@ -35,6 +35,7 @@
   var current = null;   // id карточки в тренировке
   var flipped = false;
   var editingId = null;
+  var editForm = null;  // открытая форма изменения: переживает перерисовку списка вместе с набранным
   var confirmId = null; // карточка, ожидающая подтверждения удаления
   var query = '';
 
@@ -991,10 +992,15 @@
     $('search-empty').hidden = !(mine.length > 0 && shown.length === 0);
 
     shown.forEach(function (c) {
+      if (c.id === editingId && editForm) {
+        list.appendChild(editForm);
+        return;
+      }
       var li = document.createElement('li');
       li.className = ITEM;
 
       if (c.id === editingId) {
+        editForm = li;
         var w = document.createElement('input');
         w.className = FIELD + ' f-word';
         w.maxLength = 100;
@@ -1189,6 +1195,7 @@
         } else {
           row2.appendChild(button('Изменить', btnCls(B_EDIT), function () {
             editingId = c.id;
+            editForm = null;  // новое изменение начинается с сохранённых значений
             confirmId = null;
             renderList();
           }));
