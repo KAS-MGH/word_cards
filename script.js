@@ -800,18 +800,39 @@
     flipped = false;
   }
 
-  // мини-карта выбранной колоды: только маркеры, текущее слово — в кольце
+  // мини-карта выбранной колоды: один ряд маркеров, текущее слово — в кольце
+  var miniCur = null;   // для перерисовки при смене ширины
+  var miniWidth = 0;
   function renderMiniMap(curId) {
     var mm = $('mini-map');
     mm.textContent = '';
-    var id = activeDeck().id;
-    data.cards.forEach(function (c) {
-      if (c.deck !== id) return;
-      var m = makeMarker(c.box, 20);
+    miniCur = curId;
+    var cards = deckCards();
+    mm.hidden = !cards.length;
+    if (!cards.length) return;
+    var SIZE = 20, GAP = 8;
+    miniWidth = mm.clientWidth;
+    var style = getComputedStyle(mm);
+    var inner = miniWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    var fit = Math.max(1, Math.floor((inner + GAP) / (SIZE + GAP)));
+    var more = null;
+    if (cards.length > fit) {
+      // не все слова помещаются: оставляем место под подпись «ещё N»
+      more = document.createElement('span');
+      more.className = 'mini-more ml-auto flex-none whitespace-nowrap text-label leading-5 text-on-surface-variant';
+      more.textContent = 'ещё ' + cards.length;
+      mm.appendChild(more);
+      fit = Math.max(1, Math.floor((inner - more.offsetWidth) / (SIZE + GAP)));
+      more.textContent = 'ещё ' + (cards.length - fit);
+    }
+    // ряд листается порциями так, чтобы текущее слово было видно
+    var cur = cards.map(function (c) { return c.id; }).indexOf(curId);
+    var start = cur < 0 ? 0 : Math.max(0, Math.min(cur - cur % fit, cards.length - fit));
+    cards.slice(start, start + fit).forEach(function (c) {
+      var m = makeMarker(c.box, SIZE);
       if (c.id === curId) m.classList.add('marker-current', 'rounded-full', 'ring-2', 'ring-primary-strong', 'ring-offset-2', 'ring-offset-surface-container');
-      mm.appendChild(m);
+      mm.insertBefore(m, more);
     });
-    mm.hidden = !mm.childNodes.length;
   }
 
   function renderTrain() {
@@ -1383,6 +1404,11 @@
 
   // ---------- запуск ----------
   window.addEventListener('storage', reloadData);
+  // повернули телефон или изменили окно: пересчитываем, сколько маркеров входит в ряд
+  new ResizeObserver(function () {
+    var w = $('mini-map').clientWidth;
+    if (w && w !== miniWidth) renderMiniMap(miniCur);
+  }).observe($('mini-map'));
   $('tab-train').addEventListener('click', function () { showTab('train'); });
   $('tab-deck').addEventListener('click', function () { showTab('deck'); });
   $('tab-map').addEventListener('click', function () { showTab('map'); });
