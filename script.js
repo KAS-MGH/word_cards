@@ -356,278 +356,367 @@
   }
 
   // ---------- озвучка ----------
-  function ttsMessage(text, host) {
-    // элемент и его исходное место запоминаем один раз: список очищается и уносит сообщение с собой
-    if (!ttsEl) {
-      ttsEl = $('tts-msg');
-      ttsHome = ttsEl.parentNode;
-      ttsNext = ttsEl.nextSibling;
-    }
-    var m = ttsEl;
-    // показываем сообщение над словом: первым элементом в карточке, где нажали «Слушать»
-    if (host && host.isConnected) host.insertBefore(m, host.firstChild);
-    else if (!m.isConnected || (host && !host.isConnected)) ttsHome.insertBefore(m, ttsNext && ttsNext.parentNode === ttsHome ? ttsNext : null);
-    m.textContent = text;
-    m.hidden = false;
-    clearTimeout(ttsTimer);
-    ttsTimer = setTimeout(function () { m.hidden = true; }, 3000);
+  const NO_VOICE_TEXT = 'Нет голоса для этого языка или слова';
+
+  // Запоминает сообщение озвучки и его исходное место: список очищается и уносит сообщение с собой.
+  function rememberTtsHome() {
+    if (ttsEl) return;
+    ttsEl = $('tts-msg');
+    ttsHome = ttsEl.parentNode;
+    ttsNext = ttsEl.nextSibling;
   }
 
+  // Ставит сообщение первым в карточку, где нажали «Слушать», или возвращает его на исходное место.
+  function placeTtsMessage(message, host) {
+    if (host && host.isConnected) {
+      host.insertBefore(message, host.firstChild);
+    } else if (!message.isConnected || (host && !host.isConnected)) {
+      ttsHome.insertBefore(message, ttsNext && ttsNext.parentNode === ttsHome ? ttsNext : null);
+    }
+  }
+
+  // Показывает сообщение озвучки над словом на 3 секунды.
+  function ttsMessage(text, host) {
+    rememberTtsHome();
+    const message = ttsEl;
+    placeTtsMessage(message, host);
+    message.textContent = text;
+    message.hidden = false;
+    clearTimeout(ttsTimer);
+    ttsTimer = setTimeout(function () { message.hidden = true; }, 3000);
+  }
+
+  // Возвращает код языка для озвучки (например 'en-US') по коду языка карточки.
+  function speechLangTag(code) {
+    let langTag = '';
+    LANGS.forEach(function (lang) { if (lang[0] === code) langTag = lang[2]; });
+    return langTag;
+  }
+
+  // Ищет голос для языка; без кода языка или без подходящего голоса возвращает null.
+  function findVoice(voices, code) {
+    let found = null;
+    if (!code) return null;
+    voices.forEach(function (voice) {
+      if (!found && String(voice.lang).toLowerCase().indexOf(code) === 0) found = voice;
+    });
+    return found;
+  }
+
+  // Создаёт объект речи для слова и держит на него ссылку до конца речи.
+  function createUtterance(card, langTag, voice, onStart, onUnavailable) {
+    const utterance = new window.SpeechSynthesisUtterance(card.word);
+    if (langTag) utterance.lang = langTag;
+    if (voice) utterance.voice = voice;
+    utterance.onstart = onStart;
+    const release = function () {
+      const position = liveUtterances.indexOf(utterance);
+      if (position >= 0) liveUtterances.splice(position, 1);
+    };
+    utterance.onend = release;
+    utterance.onerror = function (errorEvent) {
+      release();
+      const reason = errorEvent && errorEvent.error;
+      if (reason === 'language-unavailable' || reason === 'voice-unavailable') onUnavailable();
+    };
+    // ссылки держим до конца речи, иначе браузер может «потерять» объект и больше не говорить
+    liveUtterances.push(utterance);
+    return utterance;
+  }
+
+  // Запускает речь через delay мс, если её не заменила более новая (token).
+  function startSpeech(synth, utterance, delay, token, onFail) {
+    setTimeout(function () {
+      if (token !== speakToken) return;
+      try {
+        synth.resume();
+        synth.speak(utterance);
+      } catch (error) { onFail(); }
+    }, delay);
+  }
+
+  // Произносит слово карточки; если голоса нет — показывает сообщение над словом.
   function speak(card, host) {
-    var NO = 'Нет голоса для этого языка или слова';
-    var say = function () { ttsMessage(NO, host); };
-    var synth = window.speechSynthesis;
-    if (!synth || typeof window.SpeechSynthesisUtterance !== 'function') { say(); return; }
+    const showNoVoice = function () { ttsMessage(NO_VOICE_TEXT, host); };
+    const synth = window.speechSynthesis;
+    if (!synth || typeof window.SpeechSynthesisUtterance !== 'function') { showNoVoice(); return; }
     try {
-      var code = card.lang || '';
-      var tag = '';
-      LANGS.forEach(function (l) { if (l[0] === code) tag = l[2]; });
-      var voices = synth.getVoices ? synth.getVoices() : [];
-      var voice = null;
-      if (code) {
-        voices.forEach(function (v) {
-          if (!voice && String(v.lang).toLowerCase().indexOf(code) === 0) voice = v;
-        });
-        if (voices.length && !voice) { say(); return; }
-      }
-      var token = ++speakToken;
-      var started = false;
-      var attempt = function (n) {
-        var u = new window.SpeechSynthesisUtterance(card.word);
-        if (tag) u.lang = tag;
-        if (voice) u.voice = voice;
-        u.onstart = function () { started = true; };
-        var release = function () {
-          var k = liveUtterances.indexOf(u);
-          if (k >= 0) liveUtterances.splice(k, 1);
-        };
-        u.onend = release;
-        u.onerror = function (ev) {
-          release();
-          var er = ev && ev.error;
-          if (er === 'language-unavailable' || er === 'voice-unavailable') say();
-        };
-        // ссылки держим до конца речи, иначе браузер может «потерять» объект и больше не говорить
-        liveUtterances.push(u);
-        var busy = synth.speaking || synth.pending;
-        if (busy || n > 0) synth.cancel();
+      const code = card.lang || '';
+      const langTag = speechLangTag(code);
+      const voices = synth.getVoices ? synth.getVoices() : [];
+      const voice = findVoice(voices, code);
+      if (code && voices.length && !voice) { showNoVoice(); return; }
+      const token = ++speakToken;
+      let started = false;
+      const attempt = function (retryCount) {
+        const utterance = createUtterance(card, langTag, voice, function () { started = true; }, showNoVoice);
+        const busy = synth.speaking || synth.pending;
+        if (busy || retryCount > 0) synth.cancel();
         // после cancel() Chrome нужна пауза, иначе следующая речь молча пропадает
-        var delay = (busy || n > 0) ? 150 : 0;
-        setTimeout(function () {
-          if (token !== speakToken) return;
-          try {
-            synth.resume();
-            synth.speak(u);
-          } catch (e2) { say(); }
-        }, delay);
+        const delay = (busy || retryCount > 0) ? 150 : 0;
+        startSpeech(synth, utterance, delay, token, showNoVoice);
         // речь не началась — пробуем заново (до 2 повторов), потом сообщаем
         setTimeout(function () {
           if (token !== speakToken || started) return;
-          if (n < 2) attempt(n + 1); else say();
+          if (retryCount < 2) attempt(retryCount + 1); else showNoVoice();
         }, delay + 1000);
       };
       attempt(0);
-    } catch (e) { say(); }
+    } catch (error) { showNoVoice(); }
   }
 
   // ---------- подсказки транскрипции ----------
-  var ACCENTS = [['us', 'US'], ['uk', 'UK'], ['au', 'AU']];
+  const ACCENTS = [['us', 'US'], ['uk', 'UK'], ['au', 'AU']];
 
+  // Возвращает подпись акцента по коду.
   function accentLabel(code) { return labelOf(ACCENTS, code || ''); }
 
-  // Кнопки с вариантами из dict.js; onPick(транскрипция, акцент)
+  // Собирает варианты транскрипции из записи словаря: один, если акценты совпадают, иначе три.
+  function suggestVariants(entry) {
+    const spellings = [entry[0], entry[1], entry[2] || entry[1]];
+    const same = spellings[0] === spellings[1] && spellings[1] === spellings[2];
+    const count = same ? 1 : 3;
+    const variants = [];
+    for (let index = 0; index < count; index++) {
+      variants.push({
+        transcription: spellings[index],
+        accent: same ? '' : ACCENTS[index][0],
+        label: same ? spellings[0] : ACCENTS[index][1] + ' ' + spellings[index]
+      });
+    }
+    return variants;
+  }
+
+  // Кнопки с вариантами из dict.js; onPick(транскрипция, акцент).
   function fillSuggest(box, word, lang, onPick) {
     box.textContent = '';
-    var e = lang === 'en' && window.WC_DICT ? window.WC_DICT[normalizeText(word)] : null;
-    if (!e || !Array.isArray(e)) { box.hidden = true; return; }
-    var vars = [e[0], e[1], e[2] || e[1]];
-    var same = vars[0] === vars[1] && vars[1] === vars[2];
-    var n = same ? 1 : 3;
-    for (var i = 0; i < n; i++) {
-      (function (i) {
-        var acc = same ? '' : ACCENTS[i][0];
-        var label = same ? vars[0] : ACCENTS[i][1] + ' ' + vars[i];
-        box.appendChild(button(label, btnCls(B_LIGHT, 'w-auto'), function () { onPick(vars[i], acc); }));
-      })(i);
-    }
+    const entry = lang === 'en' && window.WC_DICT ? window.WC_DICT[normalizeText(word)] : null;
+    if (!entry || !Array.isArray(entry)) { box.hidden = true; return; }
+    suggestVariants(entry).forEach(function (variant) {
+      box.appendChild(button(variant.label, btnCls(B_LIGHT, 'w-auto'), function () {
+        onPick(variant.transcription, variant.accent);
+      }));
+    });
     box.hidden = false;
   }
 
-  var addAccent = '';
+  let addAccent = '';
+
+  // Обновляет подсказки транскрипции в форме добавления слова.
   function refreshAddHelpers() {
-    fillSuggest($('in-sugg'), $('in-word').value, $('in-lang').value, function (tr, acc) {
-      $('in-tr').value = tr;
-      addAccent = acc;
+    fillSuggest($('in-sugg'), $('in-word').value, $('in-lang').value, function (transcription, accent) {
+      $('in-tr').value = transcription;
+      addAccent = accent;
     });
   }
 
-  // Пример с выделением слова жирным (без innerHTML)
+  // Проверяет, что символ — буква или цифра.
+  function isLetterChar(char) { return !!char && /[\p{L}\p{N}]/u.test(char); }
+
+  // Ищет слово целиком (не внутри другого слова) в тексте нижнего регистра; возвращает позицию или -1.
+  function findWholeWord(lowerText, lowerWord) {
+    let from = 0;
+    while (true) {
+      const position = lowerText.indexOf(lowerWord, from);
+      if (position < 0) return -1;
+      const before = lowerText.charAt(position - 1);
+      const after = lowerText.charAt(position + lowerWord.length);
+      if (!isLetterChar(before) && !isLetterChar(after)) return position;
+      from = position + 1;
+    }
+  }
+
+  // Пример с выделением слова жирным (без innerHTML).
   function fillExample(container, example, word) {
     container.textContent = '';
-    var lower = example.toLowerCase();
-    var w = String(word || '').trim().toLowerCase();
-    var idx = -1;
-    if (w && lower.length === example.length) {
-      var isLetter = function (ch) { return !!ch && /[\p{L}\p{N}]/u.test(ch); };
-      var from = 0;
-      while (true) {
-        var p = lower.indexOf(w, from);
-        if (p < 0) break;
-        if (!isLetter(lower.charAt(p - 1)) && !isLetter(lower.charAt(p + w.length))) { idx = p; break; }
-        from = p + 1;
-      }
-    }
-    if (idx < 0) {
+    const lower = example.toLowerCase();
+    const lowerWord = String(word || '').trim().toLowerCase();
+    const canSearch = lowerWord && lower.length === example.length;
+    const position = canSearch ? findWholeWord(lower, lowerWord) : -1;
+    if (position < 0) {
       container.appendChild(document.createTextNode(example));
       return;
     }
-    var b = document.createElement('b');
-    b.textContent = example.slice(idx, idx + w.length);
-    container.appendChild(document.createTextNode(example.slice(0, idx)));
-    container.appendChild(b);
-    container.appendChild(document.createTextNode(example.slice(idx + w.length)));
+    const bold = document.createElement('b');
+    bold.textContent = example.slice(position, position + lowerWord.length);
+    container.appendChild(document.createTextNode(example.slice(0, position)));
+    container.appendChild(bold);
+    container.appendChild(document.createTextNode(example.slice(position + lowerWord.length)));
   }
 
   // ---------- вкладки ----------
-  function showTab(name) {
-    var train = name === 'train';
-    $('view-train').hidden = !train;
+  // Показывает нужный блок страницы, заголовок и подсветку вкладки.
+  function paintTabs(name) {
+    const isTrain = name === 'train';
+    const isMap = name === 'map';
+    $('view-train').hidden = !isTrain;
     $('view-deck').hidden = name !== 'deck';
-    $('view-decks').hidden = name !== 'map';
-    document.querySelector('.app').classList.toggle('wide', name === 'map');
-    $('deck-indicator').hidden = name === 'map';
-    $('app-title').textContent = name === 'map' ? 'Подборки' : (train ? 'Тренировка' : 'Карточки слов');
-    $('tab-train').classList.toggle('active', train);
+    $('view-decks').hidden = !isMap;
+    document.querySelector('.app').classList.toggle('wide', isMap);
+    $('deck-indicator').hidden = isMap;
+    $('app-title').textContent = isMap ? 'Подборки' : (isTrain ? 'Тренировка' : 'Карточки слов');
+    $('tab-train').classList.toggle('active', isTrain);
     $('tab-deck').classList.toggle('active', name === 'deck');
-    $('tab-map').classList.toggle('active', name === 'map');
+    $('tab-map').classList.toggle('active', isMap);
+  }
+
+  // Закрывает открытые формы и прячет старые красные сообщения при переходе между вкладками.
+  function resetTabState() {
     editingId = null;
     confirmId = null;
     deckEditId = null;
     deckConfirmId = null;
-    // старые красные сообщения не переживают переход между вкладками
     $('form-error').hidden = true;
     $('deck-error').hidden = true;
-    if (train) { current = null; renderTrain(); }
+  }
+
+  // Переключает вкладку и рисует её содержимое.
+  function showTab(name) {
+    paintTabs(name);
+    resetTabState();
+    if (name === 'train') { current = null; renderTrain(); }
     else if (name === 'map') { renderDecks(); }
     else { renderList(); }
   }
 
   // ---------- подборки (спецификация 006) ----------
-  var deckEditId = null;     // подборка, которую переименовывают
-  var deckConfirmId = null;  // подборка, ожидающая подтверждения удаления
+  let deckEditId = null;     // подборка, которую переименовывают
+  let deckConfirmId = null;  // подборка, ожидающая подтверждения удаления
 
-  function plural(n, one, few, many) {
-    var m10 = n % 10, m100 = n % 100;
-    if (m10 === 1 && m100 !== 11) return one;
-    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+  // Выбирает форму слова по числу: 1 карточка, 2 карточки, 5 карточек.
+  function plural(count, one, few, many) {
+    const mod10 = count % 10;
+    const mod100 = count % 100;
+    if (mod10 === 1 && mod100 !== 11) return one;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
     return many;
   }
 
+  // Считает карточки в подборке.
   function deckCount(id) {
-    return data.cards.filter(function (c) { return c.deck === id; }).length;
+    return data.cards.filter(function (card) { return card.deck === id; }).length;
   }
 
-  // текст ошибки названия или '' (name уже без пробелов по краям)
+  // Возвращает текст ошибки названия или '' (name уже без пробелов по краям).
   function deckNameError(name, exceptId) {
     if (!name) return 'Введите название';
     if (name.length > 30) return 'Не больше 30 символов';
-    var n = name.toLowerCase();
-    var dup = data.decks.some(function (k) { return k.id !== exceptId && k.name.trim().toLowerCase() === n; });
-    return dup ? 'Такая подборка уже есть' : '';
+    const lowerName = name.toLowerCase();
+    const isDuplicate = data.decks.some(function (deck) {
+      return deck.id !== exceptId && deck.name.trim().toLowerCase() === lowerName;
+    });
+    return isDuplicate ? 'Такая подборка уже есть' : '';
   }
 
+  // Заполняет легенду: маркеры уровней 0–5 и подпись.
+  function fillLegend(container, caption) {
+    container.textContent = '';
+    [0, 1, 2, 3, 4, 5].forEach(function (level) {
+      const item = document.createElement('span');
+      item.className = LEGEND_ITEM;
+      item.appendChild(makeMarker(level, 22));
+      item.appendChild(document.createTextNode(String(level)));
+      container.appendChild(item);
+    });
+    const note = document.createElement('span');
+    note.className = SMALL;
+    note.textContent = caption;
+    container.appendChild(note);
+  }
+
+  // Рисует обе легенды: на вкладке «Слова» и на «Карте».
   function renderLegend() {
-    var lg = $('legend');
-    lg.textContent = '';
-    [0, 1, 2, 3, 4, 5].forEach(function (n) {
-      var it = document.createElement('span');
-      it.className = LEGEND_ITEM;
-      it.appendChild(makeMarker(n, 22));
-      it.appendChild(document.createTextNode(String(n)));
-      lg.appendChild(it);
-    });
-    var t = document.createElement('span');
-    t.className = SMALL;
-    t.textContent = 'Показатели уровня заучивания слов';
-    lg.appendChild(t);
-
-    var ml = $('map-legend');
-    ml.textContent = '';
-    [0, 1, 2, 3, 4, 5].forEach(function (n) {
-      var it = document.createElement('span');
-      it.className = LEGEND_ITEM;
-      it.appendChild(makeMarker(n, 22));
-      it.appendChild(document.createTextNode(String(n)));
-      ml.appendChild(it);
-    });
-    var mt = document.createElement('span');
-    mt.className = SMALL;
-    mt.textContent = 'Закрашено частей = уровень слова';
-    ml.appendChild(mt);
+    fillLegend($('legend'), 'Показатели уровня заучивания слов');
+    fillLegend($('map-legend'), 'Закрашено частей = уровень слова');
   }
 
-  var panelOpen = false;     // панель выбранной подборки открыта (только в памяти)
+  let panelOpen = false;     // панель выбранной подборки открыта (только в памяти)
 
-  function renderDecks() {
-    var list = $('deck-list');
-    list.textContent = '';
-    var act = activeDeck();
-    data.decks.forEach(function (k) {
-      var li = document.createElement('li');
-      var isAct = k.id === act.id;
-      var n = deckCount(k.id);
-      var allDone = n > 0 && data.cards.every(function (c) { return c.deck !== k.id || c.box >= 4; });
-      li.className = ITEM.replace('bg-surface-container', allDone ? 'bg-primary-container' : 'bg-surface-container hover:bg-surface-container-high') +
-        ' region cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong' +
-        (allDone ? ' region-done' : '') +
-        (isAct ? ' region-active outline-2 outline-offset-2 outline-primary-strong' : '');
-      li.tabIndex = 0;
-      li.setAttribute('role', 'button');
-      li.setAttribute('aria-label', 'Подборка ' + k.name);
-      li.setAttribute('aria-pressed', isAct ? 'true' : 'false');
-      var head = document.createElement('div');
-      head.className = 'item-top flex flex-wrap items-center gap-2';
-      var b = document.createElement('b');
-      b.className = 'text-title font-bold wrap-anywhere';
-      b.textContent = k.name;
-      head.appendChild(b);
-      if (isAct) {
-        var ac = document.createElement('span');
-        ac.className = CHIP;
-        ac.textContent = 'Активная';
-        head.appendChild(ac);
-      }
-      var cnt = document.createElement('span');
-      cnt.className = CHIP;
-      cnt.textContent = n + ' ' + plural(n, 'карточка', 'карточки', 'карточек');
-      head.appendChild(cnt);
-      li.appendChild(head);
-      var prog = document.createElement('div');
-      prog.className = 'deck-progress my-2';
-      fillProgress(prog, k.id);
-      li.appendChild(prog);
-      if (allDone) {
-        var dn = document.createElement('div');
-        dn.className = 'done-label self-start rounded-full bg-primary px-4 py-1 text-label font-semibold text-on-primary';
-        dn.textContent = '✓ Всё выучено';
-        li.appendChild(dn);
-      }
-      var mk =document.createElement('div');
-      mk.className = 'markers mt-2 flex flex-wrap gap-2';
-      data.cards.forEach(function (c) {
-        if (c.deck === k.id) mk.appendChild(makeMarker(c.box, 18, c.word));
-      });
-      if (mk.childNodes.length) li.appendChild(mk);
-      li.addEventListener('click', function () { selectRegion(k.id); });
-      li.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectRegion(k.id); }
-      });
-      list.appendChild(li);
+  // Проверяет, что в подборке есть карточки и все выучены (уровень 4–5).
+  function isDeckDone(deckId, count) {
+    return count > 0 && data.cards.every(function (card) { return card.deck !== deckId || card.box >= 4; });
+  }
+
+  // Собирает классы региона подборки на «Карте».
+  function deckItemClasses(isActive, isDone) {
+    return ITEM.replace('bg-surface-container', isDone ? 'bg-primary-container' : 'bg-surface-container hover:bg-surface-container-high') +
+      ' region cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong' +
+      (isDone ? ' region-done' : '') +
+      (isActive ? ' region-active outline-2 outline-offset-2 outline-primary-strong' : '');
+  }
+
+  // Создаёт шапку региона: название, метка «Активная» и число карточек.
+  function createDeckHead(deck, isActive, count) {
+    const head = document.createElement('div');
+    head.className = 'item-top flex flex-wrap items-center gap-2';
+    const name = document.createElement('b');
+    name.className = 'text-title font-bold wrap-anywhere';
+    name.textContent = deck.name;
+    head.appendChild(name);
+    if (isActive) {
+      const activeChip = document.createElement('span');
+      activeChip.className = CHIP;
+      activeChip.textContent = 'Активная';
+      head.appendChild(activeChip);
+    }
+    const countChip = document.createElement('span');
+    countChip.className = CHIP;
+    countChip.textContent = count + ' ' + plural(count, 'карточка', 'карточки', 'карточек');
+    head.appendChild(countChip);
+    return head;
+  }
+
+  // Создаёт ряд маркеров слов подборки.
+  function createDeckMarkers(deckId) {
+    const markers = document.createElement('div');
+    markers.className = 'markers mt-2 flex flex-wrap gap-2';
+    data.cards.forEach(function (card) {
+      if (card.deck === deckId) markers.appendChild(makeMarker(card.box, 18, card.word));
     });
+    return markers;
+  }
+
+  // Создаёт один регион подборки на «Карте».
+  function createDeckItem(deck, activeId) {
+    const item = document.createElement('li');
+    const isActive = deck.id === activeId;
+    const count = deckCount(deck.id);
+    const isDone = isDeckDone(deck.id, count);
+    item.className = deckItemClasses(isActive, isDone);
+    item.tabIndex = 0;
+    item.setAttribute('role', 'button');
+    item.setAttribute('aria-label', 'Подборка ' + deck.name);
+    item.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    item.appendChild(createDeckHead(deck, isActive, count));
+    const progress = document.createElement('div');
+    progress.className = 'deck-progress my-2';
+    fillProgress(progress, deck.id);
+    item.appendChild(progress);
+    if (isDone) {
+      const doneLabel = document.createElement('div');
+      doneLabel.className = 'done-label self-start rounded-full bg-primary px-4 py-1 text-label font-semibold text-on-primary';
+      doneLabel.textContent = '✓ Всё выучено';
+      item.appendChild(doneLabel);
+    }
+    const markers = createDeckMarkers(deck.id);
+    if (markers.childNodes.length) item.appendChild(markers);
+    item.addEventListener('click', function () { selectRegion(deck.id); });
+    item.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectRegion(deck.id); }
+    });
+    return item;
+  }
+
+  // Рисует «Карту»: регионы всех подборок и панель выбранной.
+  function renderDecks() {
+    const list = $('deck-list');
+    list.textContent = '';
+    const activeId = activeDeck().id;
+    data.decks.forEach(function (deck) { list.appendChild(createDeckItem(deck, activeId)); });
     renderPanel();
   }
 
-  // нажатие на регион: подборка становится активной, открывается панель; тренировка не начинается
+  // Нажатие на регион: подборка становится активной, открывается панель; тренировка не начинается.
   function selectRegion(id) {
     deckEditId = null;
     deckConfirmId = null;
@@ -636,6 +725,7 @@
     renderDecks();
   }
 
+  // Закрывает панель подборки.
   function closePanel() {
     panelOpen = false;
     deckEditId = null;
@@ -643,126 +733,157 @@
     renderDecks();
   }
 
-  // панель выбранной подборки: справа на десктопе, снизу на телефоне
-  function renderPanel() {
-    var pn = $('deck-panel');
-    pn.textContent = '';
-    $('view-decks').classList.toggle('panel-open', panelOpen);
-    pn.hidden = !panelOpen;
-    if (!panelOpen) return;
-    var k = activeDeck();
-    var n = deckCount(k.id);
-
-    var title = document.createElement('h2');
+  // Создаёт шапку панели с названием и кнопкой ✕.
+  function createPanelHead(deck) {
+    const title = document.createElement('h2');
     title.className = 'panel-title min-w-0 flex-1 self-center text-title font-semibold';
-    title.textContent = k.name;
-    var close = button('✕', 'panel-close min-h-11 min-w-11 flex-none cursor-pointer rounded-full text-title text-on-surface hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-primary-strong', closePanel);
+    title.textContent = deck.name;
+    const close = button('✕', 'panel-close min-h-11 min-w-11 flex-none cursor-pointer rounded-full text-title text-on-surface hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-primary-strong', closePanel);
     close.setAttribute('aria-label', 'Закрыть');
     close.title = 'Закрыть';
-    var top = document.createElement('div');
+    const head = document.createElement('div');
     // шапка с ✕ закреплена: остаётся на месте при прокрутке панели
-    top.className = 'panel-head sticky -top-4 z-1 -mx-4 -mt-4 mb-2 flex items-start gap-2 bg-surface-container px-4 pt-4 pb-2';
-    top.appendChild(title);
-    top.appendChild(close);
-    pn.appendChild(top);
-    var prog = document.createElement('div');
-    prog.className = 'deck-progress my-2';
-    fillProgress(prog, k.id);
-    pn.appendChild(prog);
-
-    var words = document.createElement('ul');
-    words.className = 'panel-words my-2 mb-4 grid grid-cols-2 gap-2 max-md:[@media(max-height:500px)]:order-1';
-    data.cards.filter(function (c) { return c.deck === k.id; }).slice(0, PANEL_LIMIT).forEach(function (c) {
-      var li = document.createElement('li');
-      li.className = 'flex min-w-0 items-center gap-2';
-      li.appendChild(makeMarker(c.box, 24, c.word));
-      var w = document.createElement('b');
-      w.className = 'min-w-0';
-      w.textContent = c.word;
-      li.appendChild(w);
-      words.appendChild(li);
-    });
-    if (words.childNodes.length) pn.appendChild(words);
-    var rest = n - PANEL_LIMIT;
-    if (rest > 0) {
-      var more = document.createElement('p');
-      more.className = 'panel-more mb-4 max-md:[@media(max-height:500px)]:order-2 ' + SMALL;
-      more.textContent = 'и ещё ' + rest + ' ' + plural(rest, 'слово', 'слова', 'слов');
-      pn.appendChild(more);
-    }
-
-    var box = document.createElement('div');
-    box.className = 'panel-actions flex flex-col gap-2';
-    if (deckEditId === k.id) {
-      var inp = document.createElement('input');
-      inp.className = FIELD;
-      inp.value = k.name;
-      var err = document.createElement('p');
-      err.className = ERR;
-      err.hidden = true;
-      var doSave = function () {
-        var nm = inp.value.trim();
-        var msg = deckNameError(nm, k.id);
-        if (msg) { err.textContent = msg; err.hidden = false; return; }
-        // пока форма была открыта, данные могла обновить другая вкладка — берём свежую запись
-        data.decks.filter(function (d) { return d.id === k.id; })[0].name = nm;
-        deckEditId = null;
-        save();
-        renderDeckName();
-        renderDecks();
-      };
-      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') doSave(); });
-      var row = document.createElement('div');
-      row.className = ROW;
-      row.appendChild(button('Сохранить', btnCls(B_PRIMARY), doSave));
-      row.appendChild(button('Отмена', btnCls(B_LIGHT), function () { deckEditId = null; renderDecks(); }));
-      box.appendChild(inp);
-      addLabel(inp, 'edit-deck-name', 'Название подборки');
-      box.appendChild(err);
-      box.appendChild(row);
-    } else if (deckConfirmId === k.id) {
-      var q = document.createElement('p');
-      q.className = 'deck-q m-0 font-semibold wrap-anywhere';
-      q.textContent = 'Удалить подборку и ' + n + ' ' + plural(n, 'карточку', 'карточки', 'карточек') + '?';
-      var row3 = document.createElement('div');
-      row3.className = ROW;
-      row3.appendChild(button('Да, удалить', btnCls(B_ERROR), function () { deleteDeck(k.id); }));
-      row3.appendChild(button('Отмена', btnCls(B_LIGHT), function () { deckConfirmId = null; renderDecks(); }));
-      box.appendChild(q);
-      box.appendChild(row3);
-    } else {
-      // низкий экран (телефон боком): кнопки в два ряда
-      box.className += ' max-md:[@media(max-height:500px)]:grid max-md:[@media(max-height:500px)]:grid-cols-2';
-      box.appendChild(button('Добавить слово', btnCls(B_TERTIARY),function () {
-        showTab('deck');
-        $('in-word').focus();
-      }));
-      box.appendChild(button('Начать тренировку', btnCls(B_START),function () { showTab('train'); }));
-      box.appendChild(button('Редактировать подборку', btnCls(B_EDIT), function () {
-        deckEditId = k.id;
-        deckConfirmId = null;
-        renderDecks();
-      }));
-      if (data.decks.length > 1) {
-        box.appendChild(button('Удалить', btnCls(B_ERROR), function () {
-          deckConfirmId = k.id;
-          deckEditId = null;
-          renderDecks();
-        }));
-      } else {
-        var last = document.createElement('p');
-        last.className = SMALL;
-        last.textContent = 'Нужна хотя бы одна подборка';
-        box.appendChild(last);
-      }
-    }
-    pn.appendChild(box);
+    head.className = 'panel-head sticky -top-4 z-1 -mx-4 -mt-4 mb-2 flex items-start gap-2 bg-surface-container px-4 pt-4 pb-2';
+    head.appendChild(title);
+    head.appendChild(close);
+    return head;
   }
 
+  // Создаёт список слов подборки (не больше PANEL_LIMIT).
+  function createPanelWords(deckId) {
+    const words = document.createElement('ul');
+    words.className = 'panel-words my-2 mb-4 grid grid-cols-2 gap-2 max-md:[@media(max-height:500px)]:order-1';
+    data.cards.filter(function (card) { return card.deck === deckId; }).slice(0, PANEL_LIMIT).forEach(function (card) {
+      const item = document.createElement('li');
+      item.className = 'flex min-w-0 items-center gap-2';
+      item.appendChild(makeMarker(card.box, 24, card.word));
+      const word = document.createElement('b');
+      word.className = 'min-w-0';
+      word.textContent = card.word;
+      item.appendChild(word);
+      words.appendChild(item);
+    });
+    return words;
+  }
+
+  // Создаёт строку «и ещё N слов» для слов, не поместившихся в панель.
+  function createPanelMore(rest) {
+    const more = document.createElement('p');
+    more.className = 'panel-more mb-4 max-md:[@media(max-height:500px)]:order-2 ' + SMALL;
+    more.textContent = 'и ещё ' + rest + ' ' + plural(rest, 'слово', 'слова', 'слов');
+    return more;
+  }
+
+  // Сохраняет новое название подборки; при ошибке показывает её под полем.
+  function saveDeckName(deck, input, errorBox) {
+    const name = input.value.trim();
+    const message = deckNameError(name, deck.id);
+    if (message) { errorBox.textContent = message; errorBox.hidden = false; return; }
+    // пока форма была открыта, данные могла обновить другая вкладка — берём свежую запись
+    data.decks.filter(function (item) { return item.id === deck.id; })[0].name = name;
+    deckEditId = null;
+    save();
+    renderDeckName();
+    renderDecks();
+  }
+
+  // Добавляет в блок действий форму переименования подборки.
+  function fillRenameActions(box, deck) {
+    const input = document.createElement('input');
+    input.className = FIELD;
+    input.value = deck.name;
+    const errorBox = document.createElement('p');
+    errorBox.className = ERR;
+    errorBox.hidden = true;
+    const submit = function () { saveDeckName(deck, input, errorBox); };
+    input.addEventListener('keydown', function (event) { if (event.key === 'Enter') submit(); });
+    const row = document.createElement('div');
+    row.className = ROW;
+    row.appendChild(button('Сохранить', btnCls(B_PRIMARY), submit));
+    row.appendChild(button('Отмена', btnCls(B_LIGHT), function () { deckEditId = null; renderDecks(); }));
+    box.appendChild(input);
+    addLabel(input, 'edit-deck-name', 'Название подборки');
+    box.appendChild(errorBox);
+    box.appendChild(row);
+  }
+
+  // Добавляет в блок действий вопрос об удалении подборки.
+  function fillConfirmActions(box, deck, count) {
+    const question = document.createElement('p');
+    question.className = 'deck-q m-0 font-semibold wrap-anywhere';
+    question.textContent = 'Удалить подборку и ' + count + ' ' + plural(count, 'карточку', 'карточки', 'карточек') + '?';
+    const row = document.createElement('div');
+    row.className = ROW;
+    row.appendChild(button('Да, удалить', btnCls(B_ERROR), function () { deleteDeck(deck.id); }));
+    row.appendChild(button('Отмена', btnCls(B_LIGHT), function () { deckConfirmId = null; renderDecks(); }));
+    box.appendChild(question);
+    box.appendChild(row);
+  }
+
+  // Добавляет в блок действий обычные кнопки панели.
+  function fillDefaultActions(box, deck) {
+    // низкий экран (телефон боком): кнопки в два ряда
+    box.className += ' max-md:[@media(max-height:500px)]:grid max-md:[@media(max-height:500px)]:grid-cols-2';
+    box.appendChild(button('Добавить слово', btnCls(B_TERTIARY), function () {
+      showTab('deck');
+      $('in-word').focus();
+    }));
+    box.appendChild(button('Начать тренировку', btnCls(B_START), function () { showTab('train'); }));
+    box.appendChild(button('Редактировать подборку', btnCls(B_EDIT), function () {
+      deckEditId = deck.id;
+      deckConfirmId = null;
+      renderDecks();
+    }));
+    if (data.decks.length > 1) {
+      box.appendChild(button('Удалить', btnCls(B_ERROR), function () {
+        deckConfirmId = deck.id;
+        deckEditId = null;
+        renderDecks();
+      }));
+    } else {
+      const lastNote = document.createElement('p');
+      lastNote.className = SMALL;
+      lastNote.textContent = 'Нужна хотя бы одна подборка';
+      box.appendChild(lastNote);
+    }
+  }
+
+  // Создаёт блок действий панели: переименование, удаление или обычные кнопки.
+  function createPanelActions(deck, count) {
+    const box = document.createElement('div');
+    box.className = 'panel-actions flex flex-col gap-2';
+    if (deckEditId === deck.id) fillRenameActions(box, deck);
+    else if (deckConfirmId === deck.id) fillConfirmActions(box, deck, count);
+    else fillDefaultActions(box, deck);
+    return box;
+  }
+
+  // Панель выбранной подборки: справа на десктопе, снизу на телефоне.
+  function renderPanel() {
+    const panel = $('deck-panel');
+    panel.textContent = '';
+    $('view-decks').classList.toggle('panel-open', panelOpen);
+    panel.hidden = !panelOpen;
+    if (!panelOpen) return;
+    const deck = activeDeck();
+    const count = deckCount(deck.id);
+    panel.appendChild(createPanelHead(deck));
+    const progress = document.createElement('div');
+    progress.className = 'deck-progress my-2';
+    fillProgress(progress, deck.id);
+    panel.appendChild(progress);
+    const words = createPanelWords(deck.id);
+    if (words.childNodes.length) panel.appendChild(words);
+    const rest = count - PANEL_LIMIT;
+    if (rest > 0) panel.appendChild(createPanelMore(rest));
+    panel.appendChild(createPanelActions(deck, count));
+  }
+
+  // Удаляет подборку вместе с её карточками (последнюю подборку удалить нельзя).
   function deleteDeck(id) {
     if (data.decks.length < 2) return;
-    data.decks = data.decks.filter(function (k) { return k.id !== id; });
-    data.cards = data.cards.filter(function (c) { return c.deck !== id; });
+    data.decks = data.decks.filter(function (deck) { return deck.id !== id; });
+    data.cards = data.cards.filter(function (card) { return card.deck !== id; });
     if (settings.activeDeck === id) { settings.activeDeck = data.decks[0].id; saveSettings(); }
     deckConfirmId = null;
     deckEditId = null;
@@ -773,14 +894,20 @@
     renderDecks();
   }
 
-  function createDeck(e) {
-    e.preventDefault();
-    var nm = $('deck-in').value.trim();
-    var msg = deckNameError(nm, null);
-    var err = $('deck-error');
-    if (msg) { err.textContent = msg; err.hidden = false; return; }
-    err.hidden = true;
-    data.decks.push({ id: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: nm });
+  // Создаёт уникальный id новой подборки.
+  function makeDeckId() {
+    return 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  // Создаёт подборку из формы; при ошибке названия показывает её.
+  function createDeck(submitEvent) {
+    submitEvent.preventDefault();
+    const name = $('deck-in').value.trim();
+    const message = deckNameError(name, null);
+    const errorBox = $('deck-error');
+    if (message) { errorBox.textContent = message; errorBox.hidden = false; return; }
+    errorBox.hidden = true;
+    data.decks.push({ id: makeDeckId(), name: name });
     $('deck-in').value = '';
     save();
     renderDeckName();
