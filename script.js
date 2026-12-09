@@ -1,12 +1,12 @@
 (function () {
   'use strict';
 
-  var KEY = 'wordcards.v1';
-  var SETTINGS_KEY = 'wordcards.settings.v1';
+  const KEY = 'wordcards.v1';
+  const SETTINGS_KEY = 'wordcards.settings.v1';
   // data = { cards: [{id, word, translation, example?, box, due}], step: число }
-  var data = load();
-  var settings = loadSettings();   // { reverse: bool, activeTag: строка|null, lastLang: строка }
-  var LANGS = [
+  let data = load();
+  const settings = loadSettings();   // { reverse: bool, activeTag: строка|null, lastLang: строка }
+  const LANGS = [
     ['', 'Язык слова: не выбран', ''],
     ['en', 'English', 'en-US'],
     ['kk', 'Қазақша', 'kk-KZ'],
@@ -16,7 +16,7 @@
     ['es', 'Español', 'es-ES'],
     ['tr', 'Türkçe', 'tr-TR']
   ];
-  var POS = [
+  const POS = [
     ['', 'Часть речи: не выбрана'],
     ['noun', 'существительное'],
     ['verb', 'глагол'],
@@ -28,239 +28,291 @@
     ['interj', 'междометие'],
     ['phrase', 'фраза']
   ];
-  var ttsTimer = null;
-  var liveUtterances = [];
-  var speakToken = 0;
-  var ttsEl = null, ttsHome = null, ttsNext = null;
-  var current = null;   // id карточки в тренировке
-  var flipped = false;
-  var editingId = null;
-  var editForm = null;  // открытая форма изменения: переживает перерисовку списка вместе с набранным
-  var confirmId = null; // карточка, ожидающая подтверждения удаления
-  var query = '';
+  let ttsTimer = null;
+  const liveUtterances = [];
+  let speakToken = 0;
+  let ttsEl = null;
+  let ttsHome = null;
+  let ttsNext = null;
+  let current = null;   // id карточки в тренировке
+  let flipped = false;
+  let editingId = null;
+  let editForm = null;  // открытая форма изменения: переживает перерисовку списка вместе с набранным
+  let confirmId = null; // карточка, ожидающая подтверждения удаления
+  let query = '';
 
+  // Находит элемент страницы по id.
   function $(id) { return document.getElementById(id); }
 
   // Tailwind-классы общих частей (старые имена оставлены: по ним скрипт и разметка ищут элементы)
-  var CHIP = 'chip inline-block rounded-sm border border-outline-variant bg-secondary-container px-2 py-1 text-label-sm text-on-secondary-container';
-  var SMALL = 'small text-label text-on-surface-variant';
-  var ITEM = 'item flex min-w-0 flex-col gap-2 rounded-md border border-outline-variant bg-surface-container p-4 text-on-surface shadow-level1 wrap-anywhere';
-  var ROW = 'row flex gap-2 *:flex-1';
-  var FIELD = 'w-full min-h-11 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong';
-  var AREA = 'w-full min-h-16 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong resize-y';
-  var ERR = 'error m-0 rounded-sm bg-error-container px-4 py-2 font-semibold text-on-error-container';
-  var BTN = 'min-h-11 cursor-pointer rounded-sm border px-4 py-2 text-body font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong disabled:cursor-not-allowed disabled:border-outline-variant disabled:bg-outline-variant disabled:text-on-surface-variant';
-  var B_PRIMARY = 'border-primary bg-primary text-on-primary-button enabled:hover:bg-primary/85 enabled:hover:shadow-level1 enabled:active:bg-primary/70';
-  var B_TERTIARY = 'border-tertiary-container bg-tertiary-container text-on-tertiary-container enabled:hover:bg-tertiary-container/85 enabled:hover:shadow-level1 enabled:active:bg-tertiary-container/70';
-  var B_ERROR = 'border-delete bg-delete text-on-delete enabled:hover:bg-delete/85 enabled:hover:shadow-level1 enabled:active:bg-delete/70';
-  var B_EDIT = 'border-edit bg-edit text-on-edit enabled:hover:bg-edit/85 enabled:hover:shadow-level1 enabled:active:bg-edit/70';
-  var B_LIGHT = 'border-outline-variant bg-secondary-container text-on-secondary-container enabled:hover:bg-secondary-container/70 enabled:hover:shadow-level1 enabled:active:bg-outline-variant';
-  var B_START = 'border-start bg-start text-on-start enabled:hover:bg-start/85 enabled:hover:shadow-level1 enabled:active:bg-start/70';
-  var PANEL_LIMIT = 30;  // сколько слов показывать в панели подборки
-  // ширина: 'w-full' по умолчанию, 'w-auto' для тегов, подсказок и кнопки в заголовке слова
+  const CHIP = 'chip inline-block rounded-sm border border-outline-variant bg-secondary-container px-2 py-1 text-label-sm text-on-secondary-container';
+  const SMALL = 'small text-label text-on-surface-variant';
+  const ITEM = 'item flex min-w-0 flex-col gap-2 rounded-md border border-outline-variant bg-surface-container p-4 text-on-surface shadow-level1 wrap-anywhere';
+  const ROW = 'row flex gap-2 *:flex-1';
+  const FIELD = 'w-full min-h-11 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong';
+  const AREA = 'w-full min-h-16 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong resize-y';
+  const ERR = 'error m-0 rounded-sm bg-error-container px-4 py-2 font-semibold text-on-error-container';
+  const BTN = 'min-h-11 cursor-pointer rounded-sm border px-4 py-2 text-body font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong disabled:cursor-not-allowed disabled:border-outline-variant disabled:bg-outline-variant disabled:text-on-surface-variant';
+  const B_PRIMARY = 'border-primary bg-primary text-on-primary-button enabled:hover:bg-primary/85 enabled:hover:shadow-level1 enabled:active:bg-primary/70';
+  const B_TERTIARY = 'border-tertiary-container bg-tertiary-container text-on-tertiary-container enabled:hover:bg-tertiary-container/85 enabled:hover:shadow-level1 enabled:active:bg-tertiary-container/70';
+  const B_ERROR = 'border-delete bg-delete text-on-delete enabled:hover:bg-delete/85 enabled:hover:shadow-level1 enabled:active:bg-delete/70';
+  const B_EDIT = 'border-edit bg-edit text-on-edit enabled:hover:bg-edit/85 enabled:hover:shadow-level1 enabled:active:bg-edit/70';
+  const B_LIGHT = 'border-outline-variant bg-secondary-container text-on-secondary-container enabled:hover:bg-secondary-container/70 enabled:hover:shadow-level1 enabled:active:bg-outline-variant';
+  const B_START = 'border-start bg-start text-on-start enabled:hover:bg-start/85 enabled:hover:shadow-level1 enabled:active:bg-start/70';
+  const PANEL_LIMIT = 30;  // сколько слов показывать в панели подборки
+  // Собирает классы кнопки; ширина: 'w-full' по умолчанию, 'w-auto' для тегов, подсказок и кнопки в заголовке слова
   function btnCls(color, width) { return BTN + ' ' + (width || 'w-full') + ' ' + color; }
-  var LEGEND_ITEM = 'legend-item inline-flex items-center gap-2';
+  const LEGEND_ITEM = 'legend-item inline-flex items-center gap-2';
 
-  // день в формате ГГГГ-ММ-ДД, местное время
+  // Добавляет ведущий ноль к числу меньше десяти: 5 -> '05'.
+  function padTwo(number) {
+    return (number < 10 ? '0' : '') + number;
+  }
+
+  // Возвращает день в формате ГГГГ-ММ-ДД, местное время.
   function today() {
-    var n = new Date();
-    var m = n.getMonth() + 1, d = n.getDate();
-    return n.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (d < 10 ? '0' : '') + d;
+    const now = new Date();
+    return now.getFullYear() + '-' + padTwo(now.getMonth() + 1) + '-' + padTwo(now.getDate());
   }
 
-  // дополняет старые карточки новыми полями (спецификация 004), ничего не удаляя
-  function normalizeCard(c) {
-    var b = Number(c.box);
-    c.box = isFinite(b) ? Math.max(0, Math.min(5, Math.floor(b))) : 0;
-    if (typeof c.nextReview !== 'string' || !c.nextReview) c.nextReview = today();
-    if (!Array.isArray(c.history)) c.history = [];
-    c.known = Number(c.known) || 0;
-    c.unknown = Number(c.unknown) || 0;
+  // Переводит значение в число; если это не число — возвращает 0.
+  function toNumberOrZero(value) {
+    const number = Number(value);
+    return Number.isNaN(number) ? 0 : number;
   }
 
+  // Дополняет старые карточки новыми полями (спецификация 004), ничего не удаляя.
+  function normalizeCard(card) {
+    const box = Number(card.box);
+    card.box = Number.isFinite(box) ? Math.max(0, Math.min(5, Math.floor(box))) : 0;
+    if (typeof card.nextReview !== 'string' || !card.nextReview) card.nextReview = today();
+    if (!Array.isArray(card.history)) card.history = [];
+    card.known = toNumberOrZero(card.known);
+    card.unknown = toNumberOrZero(card.unknown);
+  }
+
+  // Проверяет, что запись из хранилища похожа на карточку.
+  function isSavedCard(card) {
+    return card && typeof card === 'object' &&
+      typeof card.word === 'string' && typeof card.translation === 'string';
+  }
+
+  // Даёт карточке новый id, если его нет или он повреждён.
+  function ensureCardId(card, index) {
+    if (typeof card.id !== 'string' || !card.id) {
+      card.id = Date.now().toString(36) + index + Math.random().toString(36).slice(2, 6);
+    }
+  }
+
+  // Читает сохранённые данные; при пустом или повреждённом хранилище возвращает пустые.
   function load() {
     try {
-      var d = JSON.parse(localStorage.getItem(KEY));
-      if (d && Array.isArray(d.cards)) {
-        var good = d.cards.filter(function (c) {
-          return c && typeof c === 'object' &&
-            typeof c.word === 'string' && typeof c.translation === 'string';
-        });
-        var decks = normalizeDecks(d.decks);
-        good.forEach(function (c, i) {
-          if (typeof c.id !== 'string' || !c.id) {
-            c.id = Date.now().toString(36) + i + Math.random().toString(36).slice(2, 6);
-          }
-          normalizeCard(c);
+      const saved = JSON.parse(localStorage.getItem(KEY));
+      if (saved && Array.isArray(saved.cards)) {
+        const cards = saved.cards.filter(isSavedCard);
+        const decks = normalizeDecks(saved.decks);
+        cards.forEach(function (card, index) {
+          ensureCardId(card, index);
+          normalizeCard(card);
           // нет подборки или такой подборки нет — первая подборка (спецификация 006)
-          if (!decks.some(function (k) { return k.id === c.deck; })) c.deck = decks[0].id;
+          if (!decks.some(function (deck) { return deck.id === card.deck; })) card.deck = decks[0].id;
         });
-        return { cards: good, step: d.step || 0, decks: decks };
+        return { cards: cards, step: toNumberOrZero(saved.step), decks: decks };
       }
-    } catch (e) { /* пусто или повреждено */ }
+    } catch (error) { /* пусто или повреждено */ }
     return { cards: [], step: 0, decks: normalizeDecks(null) };
   }
 
-  // всегда есть хотя бы одна подборка; повреждённые записи отбрасываются
-  function normalizeDecks(list) {
-    var out = [];
-    if (Array.isArray(list)) {
-      list.forEach(function (k) {
-        if (k && typeof k.id === 'string' && k.id && typeof k.name === 'string' && k.name.trim() &&
-            !out.some(function (x) { return x.id === k.id; })) {
-          out.push({ id: k.id, name: k.name });
+  // Всегда оставляет хотя бы одну подборку; повреждённые записи отбрасываются.
+  function normalizeDecks(savedDecks) {
+    const result = [];
+    if (Array.isArray(savedDecks)) {
+      savedDecks.forEach(function (deck) {
+        if (deck && typeof deck.id === 'string' && deck.id && typeof deck.name === 'string' && deck.name.trim() &&
+            !result.some(function (added) { return added.id === deck.id; })) {
+          result.push({ id: deck.id, name: deck.name });
         }
       });
     }
-    if (!out.length) out.push({ id: 'main', name: 'Основная' });
-    return out;
+    if (!result.length) result.push({ id: 'main', name: 'Основная' });
+    return result;
   }
 
-  // активная подборка: сохранённая или первая
+  // Возвращает активную подборку: сохранённую или первую.
   function activeDeck() {
-    for (var i = 0; i < data.decks.length; i++) {
-      if (data.decks[i].id === settings.activeDeck) return data.decks[i];
-    }
-    return data.decks[0];
+    const found = data.decks.find(function (deck) { return deck.id === settings.activeDeck; });
+    return found || data.decks[0];
   }
 
-  // карточки активной подборки: всё остальное работает только с ними
+  // Возвращает карточки активной подборки: всё остальное работает только с ними.
   function deckCards() {
-    var id = activeDeck().id;
-    return data.cards.filter(function (c) { return c.deck === id; });
+    const deckId = activeDeck().id;
+    return data.cards.filter(function (card) { return card.deck === deckId; });
   }
 
-  // индикатор выбранной подборки (вместо списка сверху)
+  // Показывает название выбранной подборки (вместо списка сверху).
   function renderDeckName() {
     $('deck-ind-name').textContent = activeDeck().name;
     renderTopProgress();
   }
 
-  function setActiveDeck(id) {
-    if (id === activeDeck().id) return;
-    settings.activeDeck = id;
-    settings.activeTag = null;
-    saveSettings();
+  // Сбрасывает поиск, форму изменения и подтверждение удаления при смене подборки.
+  function resetDeckView() {
     practiceAll = false;
     resetSession();
     query = '';
     $('search').value = '';
     editingId = null;
     confirmId = null;
-    renderDeckName();
+  }
+
+  // Перерисовывает ту вкладку, которая сейчас открыта.
+  function renderCurrentView() {
     if (!$('view-train').hidden) renderTrain();
     else if (!$('view-decks').hidden) renderDecks();
     else renderList();
   }
 
+  // Делает подборку активной и обновляет экран.
+  function setActiveDeck(id) {
+    if (id === activeDeck().id) return;
+    settings.activeDeck = id;
+    settings.activeTag = null;
+    saveSettings();
+    resetDeckView();
+    renderDeckName();
+    renderCurrentView();
+  }
+
+  // Сохраняет карточки и подборки в localStorage.
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (error) { /* ignore */ }
     renderTopProgress();
   }
 
-  // «Выучено X из N · На сегодня: K» и полоска; считается из карточек при каждом показе
-  function fillProgress(box, deckId) {
-    box.textContent = '';
-    var t = today(), n = 0, learned = 0, due = 0;
-    data.cards.forEach(function (c) {
-      if (c.deck !== deckId) return;
-      n++;
-      if (c.box >= 4) learned++;
-      if (c.nextReview <= t) due++;
+  // Считает карточки подборки: всего, выучено (уровень 4–5) и к повторению сегодня.
+  function countProgress(deckId) {
+    const todayDate = today();
+    const counts = { total: 0, learned: 0, due: 0 };
+    data.cards.forEach(function (card) {
+      if (card.deck !== deckId) return;
+      counts.total++;
+      if (card.box >= 4) counts.learned++;
+      if (card.nextReview <= todayDate) counts.due++;
     });
-    var p = document.createElement('p');
-    p.className = SMALL + ' mb-2 wrap-anywhere';
-    if (n === 0) { p.textContent = 'Пока пусто'; box.appendChild(p); return; }
-    p.textContent = 'Выучено ' + learned + ' из ' + n + ' (уровень 4–5) · На сегодня: ' + due;
-    var bar = document.createElement('div');
-    bar.className = 'bar h-2 overflow-hidden rounded-full bg-primary/20';
-    var fill = document.createElement('div');
-    fill.className = 'bar-fill h-full bg-primary';
-    fill.style.width = Math.round(learned / n * 100) + '%';
-    bar.appendChild(fill);
-    box.appendChild(p);
-    box.appendChild(bar);
+    return counts;
   }
 
+  // Создаёт полоску прогресса с заполнением в процентах.
+  function createProgressBar(learned, total) {
+    const bar = document.createElement('div');
+    bar.className = 'bar h-2 overflow-hidden rounded-full bg-primary/20';
+    const fill = document.createElement('div');
+    fill.className = 'bar-fill h-full bg-primary';
+    fill.style.width = Math.round(learned / total * 100) + '%';
+    bar.appendChild(fill);
+    return bar;
+  }
+
+  // Показывает «Выучено X из N · На сегодня: K» и полоску; считается из карточек при каждом показе.
+  function fillProgress(box, deckId) {
+    box.textContent = '';
+    const counts = countProgress(deckId);
+    const text = document.createElement('p');
+    text.className = SMALL + ' mb-2 wrap-anywhere';
+    if (counts.total === 0) { text.textContent = 'Пока пусто'; box.appendChild(text); return; }
+    text.textContent = 'Выучено ' + counts.learned + ' из ' + counts.total + ' (уровень 4–5) · На сегодня: ' + counts.due;
+    box.appendChild(text);
+    box.appendChild(createProgressBar(counts.learned, counts.total));
+  }
+
+  // Обновляет прогресс активной подборки наверху страницы.
   function renderTopProgress() {
-    var box = $('deck-top-progress');
+    const box = $('deck-top-progress');
     if (box && data.decks.length) fillProgress(box, activeDeck().id);
   }
 
+  // Читает настройки из localStorage; при ошибке возвращает настройки по умолчанию.
   function loadSettings() {
     try {
-      var s = JSON.parse(localStorage.getItem(SETTINGS_KEY));
-      if (s && typeof s === 'object') {
+      const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+      if (saved && typeof saved === 'object') {
         return {
-          reverse: s.reverse === true,
-          activeTag: typeof s.activeTag === 'string' ? s.activeTag : null,
-          lastLang: typeof s.lastLang === 'string' ? s.lastLang : '',
-          activeDeck: typeof s.activeDeck === 'string' ? s.activeDeck : null
+          reverse: saved.reverse === true,
+          activeTag: typeof saved.activeTag === 'string' ? saved.activeTag : null,
+          lastLang: typeof saved.lastLang === 'string' ? saved.lastLang : '',
+          activeDeck: typeof saved.activeDeck === 'string' ? saved.activeDeck : null
         };
       }
-    } catch (e) { /* ignore */ }
+    } catch (error) { /* ignore */ }
     return { reverse: false, activeTag: null, lastLang: '', activeDeck: null };
   }
 
+  // Сохраняет настройки в localStorage.
   function saveSettings() {
-    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (error) { /* ignore */ }
   }
 
+  // Находит карточку по id; если такой нет — null.
   function findCard(id) {
-    for (var i = 0; i < data.cards.length; i++) {
-      if (data.cards[i].id === id) return data.cards[i];
-    }
-    return null;
+    const found = data.cards.find(function (card) { return card.id === id; });
+    return found || null;
   }
 
-  function norm(s) {
-    return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  // Приводит текст к виду для сравнения: без лишних пробелов, строчными буквами.
+  function normalizeText(text) {
+    return String(text || '').replace(/\s+/g, ' ').trim().toLowerCase();
   }
 
+  // Проверяет, есть ли в активной подборке такое же слово (кроме карточки exceptId).
   function isDuplicate(word, exceptId) {
-    var n = norm(word);
-    return deckCards().some(function (c) {
-      return c.id !== exceptId && norm(c.word) === n;
+    const normalizedWord = normalizeText(word);
+    return deckCards().some(function (card) {
+      return card.id !== exceptId && normalizeText(card.word) === normalizedWord;
     });
   }
 
+  // Возвращает подпись списка по коду; если кода нет — пустую строку.
   function labelOf(list, code) {
-    for (var i = 0; i < list.length; i++) if (list[i][0] === code) return list[i][1];
-    return '';
+    const item = list.find(function (entry) { return entry[0] === code; });
+    return item ? item[1] : '';
   }
 
-  function makeSelect(sel, list, value) {
-    sel.textContent = '';
-    list.forEach(function (o) {
-      var op = document.createElement('option');
-      op.value = o[0];
-      op.textContent = o[1];
-      sel.appendChild(op);
+  // Заполняет выпадающий список вариантами и выбирает значение.
+  function makeSelect(select, list, value) {
+    select.textContent = '';
+    list.forEach(function (entry) {
+      const option = document.createElement('option');
+      option.value = entry[0];
+      option.textContent = entry[1];
+      select.appendChild(option);
     });
-    sel.value = value || '';
+    select.value = value || '';
   }
 
   // "Еда, еда , ЕДА" -> ["еда"]; до 5 тегов по 20 символов
-  function parseTags(str) {
-    var out = [];
-    String(str || '').split(',').forEach(function (t) {
-      t = norm(t).slice(0, 20).trim();
-      if (t && out.indexOf(t) < 0 && out.length < 5) out.push(t);
+  function parseTags(text) {
+    const result = [];
+    String(text || '').split(',').forEach(function (part) {
+      const tag = normalizeText(part).slice(0, 20).trim();
+      if (tag && result.indexOf(tag) < 0 && result.length < 5) result.push(tag);
     });
-    return out;
+    return result;
   }
 
-  function tagsOf(c) { return Array.isArray(c.tags) ? c.tags : []; }
+  // Возвращает теги карточки; если их нет — пустой список.
+  function tagsOf(card) { return Array.isArray(card.tags) ? card.tags : []; }
 
+  // Собирает отсортированный список тегов активной подборки без повторов.
   function allTags() {
-    var out = [];
-    deckCards().forEach(function (c) {
-      tagsOf(c).forEach(function (t) { if (out.indexOf(t) < 0) out.push(t); });
+    const result = [];
+    deckCards().forEach(function (card) {
+      tagsOf(card).forEach(function (tag) { if (result.indexOf(tag) < 0) result.push(tag); });
     });
-    return out.sort();
+    return result.sort();
   }
 
-  // Если выбранного тега больше нет — сбросить на «Все»
+  // Если выбранного тега больше нет — сбрасывает на «Все».
   function ensureTag() {
     if (settings.activeTag !== null && allTags().indexOf(settings.activeTag) < 0) {
       settings.activeTag = null;
@@ -268,28 +320,38 @@
     }
   }
 
-  function inScope(c) {
-    return settings.activeTag === null || tagsOf(c).indexOf(settings.activeTag) >= 0;
+  // Проверяет, подходит ли карточка под выбранный тег.
+  function inScope(card) {
+    return settings.activeTag === null || tagsOf(card).indexOf(settings.activeTag) >= 0;
   }
 
+  // Выбирает тег (null — «Все») и перерисовывает открытую вкладку.
+  function selectTag(tag) {
+    settings.activeTag = tag;
+    saveSettings();
+    resetSession();
+    if (!$('view-train').hidden) renderTrain(); else renderList();
+  }
+
+  // Создаёт кнопку одного тега (или «Все» при null).
+  function createTagButton(tag) {
+    const isActive = settings.activeTag === tag;
+    const classes = btnCls(isActive ? B_PRIMARY : B_LIGHT, 'w-auto') + ' min-w-11 max-w-full wrap-anywhere';
+    const tagButton = button(tag === null ? 'Все' : tag, classes, function () { selectTag(tag); });
+    tagButton.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    return tagButton;
+  }
+
+  // Рисует панели тегов на вкладках «Тренировка» и «Слова».
   function renderTagBars() {
     ensureTag();
-    var tags = allTags();
-    ['tag-bar-train', 'tag-bar-deck'].forEach(function (id) {
-      var bar = $(id);
+    const tags = allTags();
+    ['tag-bar-train', 'tag-bar-deck'].forEach(function (barId) {
+      const bar = $(barId);
       bar.textContent = '';
       bar.hidden = tags.length === 0;
       if (!tags.length) return;
-      [null].concat(tags).forEach(function (t) {
-        var b = button(t === null ? 'Все' : t, btnCls(settings.activeTag === t ? B_PRIMARY : B_LIGHT, 'w-auto') + ' min-w-11 max-w-full wrap-anywhere', function () {
-          settings.activeTag = t;
-          saveSettings();
-          resetSession();
-          if (!$('view-train').hidden) renderTrain(); else renderList();
-        });
-        b.setAttribute('aria-pressed', settings.activeTag === t ? 'true' : 'false');
-        bar.appendChild(b);
-      });
+      [null].concat(tags).forEach(function (tag) { bar.appendChild(createTagButton(tag)); });
     });
   }
 
@@ -376,7 +438,7 @@
   // Кнопки с вариантами из dict.js; onPick(транскрипция, акцент)
   function fillSuggest(box, word, lang, onPick) {
     box.textContent = '';
-    var e = lang === 'en' && window.WC_DICT ? window.WC_DICT[norm(word)] : null;
+    var e = lang === 'en' && window.WC_DICT ? window.WC_DICT[normalizeText(word)] : null;
     if (!e || !Array.isArray(e)) { box.hidden = true; return; }
     var vars = [e[0], e[1], e[2] || e[1]];
     var same = vars[0] === vars[1] && vars[1] === vars[2];
