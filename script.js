@@ -915,270 +915,404 @@
   }
 
   // ---------- тренировка ----------
-  var INTERVALS = [0, 1, 3, 7, 14, 30];  // дней до повторения по уровням
-  var sessionQ = null;   // очередь сессии: id карточек (только в памяти); null — собрать заново
-  var failed = {};       // id карточек, на которые в этой сессии уже ответили «Не знаю»
-  var practiceAll = false;  // «Тренировать всё равно»
-  var repeatMode = false;   // «Повтор сложных»: уровни и даты не меняются
-  var stats = { total: 0, known: 0, unknown: 0, first: {}, firstOk: 0 };  // счётчики для итога (только в памяти)
+  const INTERVALS = [0, 1, 3, 7, 14, 30];  // дней до повторения по уровням
+  const MINI_SIZE = 20;  // сторона маркера на мини-карте, px
+  const MINI_GAP = 8;    // промежуток между маркерами на мини-карте, px
+  let sessionQueue = null;   // очередь сессии: id карточек (только в памяти); null — собрать заново
+  let failedIds = {};        // id карточек, на которые в этой сессии уже ответили «Не знаю»
+  let practiceAll = false;   // «Тренировать всё равно»
+  let repeatMode = false;    // «Повтор сложных»: уровни и даты не меняются
+  let stats = { total: 0, known: 0, unknown: 0, first: {}, firstOk: 0 };  // счётчики для итога (только в памяти)
 
-  function addDays(n) {
-    var d = new Date();
-    d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-    var m = d.getMonth() + 1, dd = d.getDate();
-    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd;
+  // Возвращает дату через указанное число дней в формате ГГГГ-ММ-ДД.
+  function addDays(days) {
+    const now = new Date();
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + days);
+    return date.getFullYear() + '-' + padTwo(date.getMonth() + 1) + '-' + padTwo(date.getDate());
   }
 
-  // очередь: нужные на сегодня (или все, если «Тренировать всё равно»); раньше дата — раньше показ, при равенстве — меньший уровень
-  function queue() {
-    var t = today();
-    return deckCards().filter(function (c) {
-      return inScope(c) && (practiceAll || c.nextReview <= t);
-    }).sort(function (a, b) {
-      if (a.nextReview !== b.nextReview) return a.nextReview < b.nextReview ? -1 : 1;
-      return a.box - b.box;
-    });
+  // Сравнивает карточки: раньше дата — раньше показ, при равенстве — меньший уровень.
+  function compareByReview(first, second) {
+    if (first.nextReview !== second.nextReview) return first.nextReview < second.nextReview ? -1 : 1;
+    return first.box - second.box;
   }
 
+  // Собирает очередь: нужные на сегодня (или все, если «Тренировать всё равно»).
+  function dueCards() {
+    const day = today();
+    return deckCards()
+      .filter(function (card) { return inScope(card) && (practiceAll || card.nextReview <= day); })
+      .sort(compareByReview);
+  }
+
+  // Создаёт пустые счётчики итога на указанное число карточек.
   function newStats(total) {
     return { total: total, known: 0, unknown: 0, first: {}, firstOk: 0 };
   }
 
+  // Считает слова подборки на низких (до 3) и высоких (4–5) уровнях.
+  function countLevels() {
+    let low = 0;
+    let high = 0;
+    deckCards().forEach(function (card) {
+      if (card.box >= 4) high += 1; else low += 1;
+    });
+    return { low: low, high: high };
+  }
+
+  // Заполняет список сложных слов итога.
+  function fillHardList(list, hardCards) {
+    list.textContent = '';
+    hardCards.forEach(function (card) {
+      const item = document.createElement('li');
+      item.className = 'py-1 wrap-anywhere';
+      const word = document.createElement('b');
+      word.textContent = card.word;
+      item.appendChild(word);
+      item.appendChild(document.createTextNode(' — ' + card.translation));
+      list.appendChild(item);
+    });
+  }
+
+  // Возвращает процент слов, угаданных с первого раза (0, если слов нет).
+  function firstTryPercent() {
+    return stats.total ? Math.round(stats.firstOk * 100 / stats.total) : 0;
+  }
+
+  // Показывает итог сессии: числа, прогресс подборки и сложные слова.
   function renderSummary() {
     $('sum-total').textContent = stats.total;
     $('sum-answers').textContent = (stats.known + stats.unknown) + ' (Знаю ' + stats.known + ', Не знаю ' + stats.unknown + ')';
     $('sum-deck-name').textContent = activeDeck().name;
     fillProgress($('sum-deck-progress'), activeDeck().id);
-    var hi = 0, lo = 0;
-    deckCards().forEach(function (c) { if (c.box >= 4) hi++; else lo++; });
-    $('sum-lo').textContent = lo + ' ' + plural(lo, 'слово', 'слова', 'слов');
-    $('sum-hi').textContent = hi + ' ' + plural(hi, 'слово', 'слова', 'слов');
-    $('sum-first').textContent = stats.firstOk + ' из ' + stats.total + ' (' +
-      (stats.total ? Math.round(stats.firstOk * 100 / stats.total) : 0) + '%)';
-    var hard = Object.keys(failed).map(findCard).filter(Boolean);
-    $('sum-hardcount').textContent = hard.length;
-    var list = $('sum-hard');
-    list.textContent = '';
-    hard.forEach(function (c) {
-      var li = document.createElement('li');
-      li.className = 'py-1 wrap-anywhere';
-      var b = document.createElement('b');
-      b.textContent = c.word;
-      li.appendChild(b);
-      li.appendChild(document.createTextNode(' — ' + c.translation));
-      list.appendChild(li);
-    });
-    $('sum-hard-box').hidden = hard.length === 0;
-    $('btn-repeat').hidden = hard.length === 0;
+    const levels = countLevels();
+    $('sum-lo').textContent = levels.low + ' ' + plural(levels.low, 'слово', 'слова', 'слов');
+    $('sum-hi').textContent = levels.high + ' ' + plural(levels.high, 'слово', 'слова', 'слов');
+    $('sum-first').textContent = stats.firstOk + ' из ' + stats.total + ' (' + firstTryPercent() + '%)';
+    const hardCards = Object.keys(failedIds).map(function (id) { return findCard(id); }).filter(Boolean);
+    $('sum-hardcount').textContent = hardCards.length;
+    fillHardList($('sum-hard'), hardCards);
+    $('sum-hard-box').hidden = hardCards.length === 0;
+    $('btn-repeat').hidden = hardCards.length === 0;
   }
 
-  // отдельная сессия только из сложных слов прошлой сессии
+  // Начинает отдельную сессию только из сложных слов прошлой сессии.
   function startRepeat() {
-    var ids = Object.keys(failed).filter(function (id) { return findCard(id); });
+    const ids = Object.keys(failedIds).filter(function (id) { return Boolean(findCard(id)); });
     if (!ids.length) return;
     repeatMode = true;
-    sessionQ = ids;
-    failed = {};
+    sessionQueue = ids;
+    failedIds = {};
     stats = newStats(ids.length);
     current = null;
     flipped = false;
     renderTrain();
   }
 
+  // Сбрасывает сессию: очередь, счётчики и сложные слова.
   function resetSession() {
     repeatMode = false;
-    sessionQ = null;
+    sessionQueue = null;
     stats = newStats(0);
-    failed = {};
+    failedIds = {};
     current = null;
     flipped = false;
   }
 
   // мини-карта выбранной подборки: один ряд маркеров, текущее слово — в кольце
-  var miniCur = null;   // для перерисовки при смене ширины
-  var miniWidth = 0;
-  function renderMiniMap(curId) {
-    var mm = $('mini-map');
-    mm.textContent = '';
-    miniCur = curId;
-    var cards = deckCards();
-    mm.hidden = !cards.length;
-    if (!cards.length) return;
-    var SIZE = 20, GAP = 8;
-    miniWidth = mm.clientWidth;
-    var style = getComputedStyle(mm);
-    var inner = miniWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-    var fit = Math.max(1, Math.floor((inner + GAP) / (SIZE + GAP)));
-    var more = null;
-    if (cards.length > fit) {
-      // не все слова помещаются: оставляем место под подпись «ещё N»
-      more = document.createElement('span');
-      more.className = 'mini-more ml-auto flex-none whitespace-nowrap text-label leading-5 text-on-surface-variant';
-      more.textContent = 'ещё ' + cards.length;
-      mm.appendChild(more);
-      fit = Math.max(1, Math.floor((inner - more.offsetWidth) / (SIZE + GAP)));
-      more.textContent = 'ещё ' + (cards.length - fit);
-    }
-    // ряд листается порциями так, чтобы текущее слово было видно
-    var cur = cards.map(function (c) { return c.id; }).indexOf(curId);
-    var start = cur < 0 ? 0 : Math.max(0, Math.min(cur - cur % fit, cards.length - fit));
-    cards.slice(start, start + fit).forEach(function (c) {
-      var m = makeMarker(c.box, SIZE);
-      if (c.id === curId) m.classList.add('marker-current', 'rounded-full', 'ring-2', 'ring-primary-strong', 'ring-offset-2', 'ring-offset-surface-container');
-      mm.insertBefore(m, more);
+  let miniCur = null;   // для перерисовки при смене ширины
+  let miniWidth = 0;
+
+  // Переводит значение вида «16px» в число; если не число — 0.
+  function pxToNumber(value) {
+    const number = Number(String(value).replace('px', ''));
+    return Number.isNaN(number) ? 0 : number;
+  }
+
+  // Возвращает ширину блока без внутренних отступов.
+  function innerWidthOf(box) {
+    const style = getComputedStyle(box);
+    return box.clientWidth - pxToNumber(style.paddingLeft) - pxToNumber(style.paddingRight);
+  }
+
+  // Добавляет в блок подпись «ещё N» (справа) и возвращает её.
+  function appendMoreLabel(box, total) {
+    const more = document.createElement('span');
+    more.className = 'mini-more ml-auto flex-none whitespace-nowrap text-label leading-5 text-on-surface-variant';
+    more.textContent = 'ещё ' + total;
+    box.appendChild(more);
+    return more;
+  }
+
+  // Считает, сколько маркеров помещается в свободную ширину (не меньше одного).
+  function markersFit(freeWidth) {
+    return Math.max(1, Math.floor(freeWidth / (MINI_SIZE + MINI_GAP)));
+  }
+
+  // Находит, с какого слова показывать ряд, чтобы текущее слово было видно.
+  function firstVisibleIndex(cards, currentId, fit) {
+    const index = cards.findIndex(function (card) { return card.id === currentId; });
+    if (index < 0) return 0;
+    return Math.max(0, Math.min(index - index % fit, cards.length - fit));
+  }
+
+  // Рисует маркеры карточек в ряд; текущую выделяет кольцом.
+  function appendMiniMarkers(box, cards, currentId, more) {
+    cards.forEach(function (card) {
+      const marker = makeMarker(card.box, MINI_SIZE);
+      if (card.id === currentId) marker.classList.add('marker-current', 'rounded-full', 'ring-2', 'ring-primary-strong', 'ring-offset-2', 'ring-offset-surface-container');
+      box.insertBefore(marker, more);
     });
   }
 
-  function renderTrain() {
-    if (animating) return;
-    $('btn-dir').textContent = settings.reverse ? 'Перевод → слово' : 'Слово → перевод';
-    renderTagBars();
-    var empty = deckCards().length === 0;
-    $('train-empty').hidden = !empty;
-    $('repeat-label').hidden = empty || !repeatMode;
-    if (empty) {
-      $('mini-map').hidden = true;
-      $('train-box').hidden = true;
-      $('train-done').hidden = true;
-      $('train-summary').hidden = true;
-      return;
+  // Рисует мини-карту подборки; currentId — карточка в кольце.
+  function renderMiniMap(currentId) {
+    const box = $('mini-map');
+    box.textContent = '';
+    miniCur = currentId;
+    const cards = deckCards();
+    box.hidden = !cards.length;
+    if (!cards.length) return;
+    miniWidth = box.clientWidth;
+    const inner = innerWidthOf(box);
+    let fit = markersFit(inner + MINI_GAP);
+    let more = null;
+    if (cards.length > fit) {
+      // не все слова помещаются: оставляем место под подпись «ещё N»
+      more = appendMoreLabel(box, cards.length);
+      fit = markersFit(inner - more.offsetWidth);
+      more.textContent = 'ещё ' + (cards.length - fit);
     }
+    // ряд листается порциями так, чтобы текущее слово было видно
+    const start = firstVisibleIndex(cards, currentId, fit);
+    appendMiniMarkers(box, cards.slice(start, start + fit), currentId, more);
+  }
 
-    if (!sessionQ) {
-      sessionQ = queue().map(function (c) { return c.id; });
-      failed = {};
-      stats = newStats(sessionQ.length);
-    }
-    // удалённые или выпавшие из выбранной области карточки убираем из очереди
-    var dropped = {};
-    sessionQ = sessionQ.filter(function (id) {
-      var c = findCard(id);
-      var ok = c && c.deck === activeDeck().id && inScope(c);
-      if (!ok && !stats.first.hasOwnProperty(id)) dropped[id] = true;
-      return ok;
+  // Прячет все блоки тренировки (в подборке нет слов).
+  function hideTrainBlocks() {
+    $('mini-map').hidden = true;
+    $('train-box').hidden = true;
+    $('train-done').hidden = true;
+    $('train-summary').hidden = true;
+  }
+
+  // Собирает очередь новой сессии, если её ещё нет.
+  function ensureSession() {
+    if (sessionQueue) return;
+    sessionQueue = dueCards().map(function (card) { return card.id; });
+    failedIds = {};
+    stats = newStats(sessionQueue.length);
+  }
+
+  // Убирает из очереди удалённые и выпавшие из выбранной области карточки.
+  function pruneQueue() {
+    const dropped = {};
+    sessionQueue = sessionQueue.filter(function (id) {
+      const card = findCard(id);
+      const keep = Boolean(card) && card.deck === activeDeck().id && inScope(card);
+      if (!keep && !stats.first.hasOwnProperty(id)) dropped[id] = true;
+      return keep;
     });
     // ещё не отвеченные убранные карточки не считаем в итоге
     stats.total -= Object.keys(dropped).length;
-    var card = sessionQ.length ? findCard(sessionQ[0]) : null;
-    var done = !card;
-    var summary = done && stats.total > 0;
-    $('train-done').hidden = !done || summary;
-    $('train-summary').hidden = !summary;
-    $('train-box').hidden = done;
-    renderMiniMap(card ? card.id : null);
-    if (done) {
-      current = null;
-      flipped = false;
-      if (summary) {
-        renderSummary();   // сессия остаётся «пустой» в памяти до нажатия «Новая сессия»
-      } else {
-        practiceAll = false;
-        sessionQ = null;
-      }
-      return;
-    }
-    if (current !== card.id) flipped = false;
-    current = card.id;
-    var front = settings.reverse ? card.translation : card.word;
-    var back = settings.reverse ? card.word : card.translation;
-    var frontLabel = settings.reverse ? 'Перевод' : 'Слово';
-    var backLabel = settings.reverse ? 'Слово' : 'Перевод';
+  }
 
+  // Завершает сессию: показывает итог или сбрасывает пустую очередь.
+  function finishSession(hasSummary) {
+    current = null;
+    flipped = false;
+    if (hasSummary) {
+      renderSummary();   // сессия остаётся «пустой» в памяти до нажатия «Новая сессия»
+    } else {
+      practiceAll = false;
+      sessionQueue = null;
+    }
+  }
+
+  // Показывает лицевую или обратную сторону карточки: подпись и текст.
+  function renderCardFace(card) {
+    const front = settings.reverse ? card.translation : card.word;
+    const back = settings.reverse ? card.word : card.translation;
+    const frontLabel = settings.reverse ? 'Перевод' : 'Слово';
+    const backLabel = settings.reverse ? 'Слово' : 'Перевод';
     $('card').classList.toggle('back', flipped);
     $('card-label').textContent = flipped ? backLabel : frontLabel;
     $('card-text').textContent = flipped ? back : front;
+  }
 
-    var ex = card.example || '';
-    // пример показываем только там, где видно слово (не рядом с переводом)
-    var wordVisible = settings.reverse ? flipped : !flipped;
-    var showEx = wordVisible && ex !== '';
-    $('card-ex-box').hidden = !showEx;
-    if (showEx) fillExample($('card-ex'), ex, card.word);
+  // Показывает пример к слову, только если видно само слово.
+  function renderCardExample(card, wordVisible) {
+    const example = card.example || '';
+    const show = wordVisible && example !== '';
+    $('card-ex-box').hidden = !show;
+    if (show) fillExample($('card-ex'), example, card.word);
+  }
 
-    var tr = card.transcription || '';
-    var pos = card.pos ? labelOf(POS, card.pos) : '';
-    $('card-tr').textContent = wordVisible ? (card.accent ? accentLabel(card.accent) + ' ' : '') + tr : '';
+  // Показывает транскрипцию, часть речи и маркер уровня (только рядом со словом).
+  function renderCardMeta(card, wordVisible) {
+    const transcription = card.transcription || '';
+    const pos = card.pos ? labelOf(POS, card.pos) : '';
+    $('card-tr').textContent = wordVisible ? (card.accent ? accentLabel(card.accent) + ' ' : '') + transcription : '';
     $('card-pos').textContent = wordVisible ? pos : '';
-    $('card-tr').hidden = !(wordVisible && tr);
+    $('card-tr').hidden = !(wordVisible && transcription);
     $('card-pos').hidden = !(wordVisible && pos);
-    var mk = $('card-marker');
-    mk.textContent = '';
-    mk.appendChild(makeMarker(card.box, 32));
-    mk.hidden = !wordVisible;
+    const marker = $('card-marker');
+    marker.textContent = '';
+    marker.appendChild(makeMarker(card.box, 32));
+    marker.hidden = !wordVisible;
     $('card-meta').hidden = !wordVisible;
+  }
 
-    var note = card.note || '';
+  // Показывает заметку к слову и кнопку озвучки (только рядом со словом).
+  function renderCardNote(card, wordVisible) {
+    const note = card.note || '';
     $('card-note-box').hidden = !(wordVisible && note);
     $('card-note').textContent = wordVisible ? note : '';
     $('btn-speak').hidden = !wordVisible;
+  }
 
+  // Показывает текущую карточку тренировки и нужные кнопки.
+  function showCard(card) {
+    if (current !== card.id) flipped = false;
+    current = card.id;
+    // слово видно: на лицевой стороне обычного режима и на обороте перевёрнутого
+    const wordVisible = settings.reverse ? flipped : !flipped;
+    renderCardFace(card);
+    renderCardExample(card, wordVisible);
+    renderCardMeta(card, wordVisible);
+    renderCardNote(card, wordVisible);
     $('btn-show').hidden = flipped;
     $('answer-btns').hidden = !flipped;
   }
 
+  // Перерисовывает вкладку «Тренировка»: карточку, итог или пустое состояние.
+  function renderTrain() {
+    if (animating) return;
+    $('btn-dir').textContent = settings.reverse ? 'Перевод → слово' : 'Слово → перевод';
+    renderTagBars();
+    const empty = deckCards().length === 0;
+    $('train-empty').hidden = !empty;
+    $('repeat-label').hidden = empty || !repeatMode;
+    if (empty) {
+      hideTrainBlocks();
+      return;
+    }
+    ensureSession();
+    pruneQueue();
+    const card = sessionQueue.length ? findCard(sessionQueue[0]) : null;
+    const done = !card;
+    const hasSummary = done && stats.total > 0;
+    $('train-done').hidden = !done || hasSummary;
+    $('train-summary').hidden = !hasSummary;
+    $('train-box').hidden = done;
+    renderMiniMap(card ? card.id : null);
+    if (done) {
+      finishSession(hasSummary);
+      return;
+    }
+    showCard(card);
+  }
+
+  // Переворачивает текущую карточку.
   function flip() {
     if (!current || animating) return;
     flipped = !flipped;
     renderTrain();
   }
 
-  function answer(known) {
-    var card = findCard(current);
-    if (!card || !flipped || animating) return;
-    var oldBox = card.box || 0;
-    sessionQ.shift();
+  // Запоминает ответ в счётчиках итога (первый ответ по карточке считается отдельно).
+  function recordAnswer(card, known) {
     if (!stats.first.hasOwnProperty(card.id)) {
       stats.first[card.id] = known;
       if (known) stats.firstOk += 1;
     }
     if (known) stats.known += 1; else stats.unknown += 1;
-    if (repeatMode) {
-      // повтор сложных: уровни, даты и счётчики не трогаем, только история
-      if (!known) {
-        failed[card.id] = true;
-        sessionQ.splice(Math.min(3, sessionQ.length), 0, card.id);
-      }
-      card.history.push({ d: today(), ok: known, r: true });
-    } else if (known) {
-      // «Знаю» на повторе в той же сессии — уровень 1 и «завтра»
-      card.box = failed[card.id] ? 1 : Math.min((card.box || 0) + 1, 5);
-      card.nextReview = addDays(INTERVALS[card.box]);
-      card.known += 1;
-    } else {
-      card.box = 0;
-      card.nextReview = today();
-      card.unknown += 1;
-      failed[card.id] = true;
-      // возвращаем примерно через 3 карточки (если очередь короче — в конец)
-      sessionQ.splice(Math.min(3, sessionQ.length), 0, card.id);
-    }
-    if (!repeatMode) card.history.push({ d: today(), ok: known });
+  }
+
+  // Возвращает карточку в очередь примерно через 3 карточки (если очередь короче — в конец).
+  function requeueCard(card) {
+    sessionQueue.splice(Math.min(3, sessionQueue.length), 0, card.id);
+  }
+
+  // Ответ в режиме повтора: уровни, даты и счётчики не трогаем.
+  function applyRepeatAnswer(card, known) {
+    if (known) return;
+    failedIds[card.id] = true;
+    requeueCard(card);
+  }
+
+  // Ответ «Знаю»: поднимает уровень; на повторе в той же сессии — уровень 1 и «завтра».
+  function applyKnownAnswer(card) {
+    card.box = failedIds[card.id] ? 1 : Math.min(toNumberOrZero(card.box) + 1, 5);
+    card.nextReview = addDays(INTERVALS[card.box]);
+    card.known = toNumberOrZero(card.known) + 1;
+  }
+
+  // Ответ «Не знаю»: уровень 0, повтор сегодня, карточка вернётся в очередь.
+  function applyUnknownAnswer(card) {
+    card.box = 0;
+    card.nextReview = today();
+    card.unknown = toNumberOrZero(card.unknown) + 1;
+    failedIds[card.id] = true;
+    requeueCard(card);
+  }
+
+  // Дописывает ответ в историю карточки (не больше 50 записей).
+  function addHistory(card, known) {
+    const entry = { d: today(), ok: known };
+    if (repeatMode) entry.r = true;
+    card.history.push(entry);
     if (card.history.length > 50) card.history = card.history.slice(-50);
-    save();
-    renderMiniMap(card.id);
-    var newBox = card.box || 0;
-    if (newBox !== oldBox && !reducedMotion()) {
-      // анимация на маркере этой же карточки, затем следующая карточка
-      animating = true;
-      var mk = $('card-marker');
-      mk.textContent = '';
-      var big = makeMarker(oldBox, 32);
-      mk.appendChild(big);
-      mk.hidden = false;
-      animateMarker(big, oldBox, newBox);
-      setTimeout(function () {
-        animating = false;
-        flipped = false;
-        current = null;
-        renderTrain();
-      }, 1000);
-      return;
-    }
+  }
+
+  // Переходит к следующей карточке.
+  function goToNextCard() {
     flipped = false;
     current = null;
     renderTrain();
   }
 
+  // Показывает на маркере анимацию смены уровня, затем переходит к следующей карточке.
+  function playLevelAnimation(oldBox, newBox) {
+    animating = true;
+    const marker = $('card-marker');
+    marker.textContent = '';
+    const bigMarker = makeMarker(oldBox, 32);
+    marker.appendChild(bigMarker);
+    marker.hidden = false;
+    animateMarker(bigMarker, oldBox, newBox);
+    setTimeout(function () {
+      animating = false;
+      goToNextCard();
+    }, 1000);
+  }
+
+  // Принимает ответ «Знаю» или «Не знаю» на текущую карточку.
+  function answer(known) {
+    const card = findCard(current);
+    if (!card || !flipped || animating) return;
+    const oldBox = toNumberOrZero(card.box);
+    sessionQueue.shift();
+    recordAnswer(card, known);
+    if (repeatMode) {
+      applyRepeatAnswer(card, known);
+    } else if (known) {
+      applyKnownAnswer(card);
+    } else {
+      applyUnknownAnswer(card);
+    }
+    addHistory(card, known);
+    save();
+    renderMiniMap(card.id);
+    const newBox = toNumberOrZero(card.box);
+    if (newBox !== oldBox && !reducedMotion()) {
+      playLevelAnimation(oldBox, newBox);
+      return;
+    }
+    goToNextCard();
+  }
+
+  // Меняет направление карточки: слово → перевод или наоборот.
   function toggleDirection() {
     settings.reverse = !settings.reverse;
     saveSettings();
@@ -1580,11 +1714,11 @@
   // новая карточка попадает в тренировку: в идущую сессию — в конец очереди (кроме повтора сложных),
   // после итога (в том числе итога повтора) — новая сессия
   function takeIntoSession(card) {
-    if (!sessionQ) return;
-    if (!sessionQ.length) {
+    if (!sessionQueue) return;
+    if (!sessionQueue.length) {
       resetSession();
     } else if (!repeatMode && inScope(card)) {
-      sessionQ.push(card.id);
+      sessionQueue.push(card.id);
       stats.total++;
     }
   }
