@@ -290,7 +290,7 @@
     select.value = value || '';
   }
 
-  // "Еда, еда , ЕДА" -> ["еда"]; до 5 тегов по 20 символов
+  // Разбирает строку тегов через запятую: без повторов, до 5 тегов по 20 символов.
   function parseTags(text) {
     const result = [];
     String(text || '').split(',').forEach(function (part) {
