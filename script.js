@@ -1321,359 +1321,454 @@
   }
 
   // ---------- подборка ----------
-  // скрытая подпись label перед полем; поле уже должно стоять внутри своего блока
+  // Добавляет скрытую подпись label перед полем; поле уже должно стоять внутри своего блока.
   function addLabel(field, id, text) {
-    var l = document.createElement('label');
+    const label = document.createElement('label');
     field.id = id;
-    l.htmlFor = id;
-    l.className = 'sr-only';
-    l.textContent = text;
-    field.parentNode.insertBefore(l, field);
+    label.htmlFor = id;
+    label.className = 'sr-only';
+    label.textContent = text;
+    field.parentNode.insertBefore(label, field);
   }
 
-  function matches(c, q) {
-    if (!q) return true;
-    return (c.word + '\n' + c.translation + '\n' + (c.example || '') + '\n' + (c.note || '') + '\n' +
-      tagsOf(c).join('\n')).toLowerCase().indexOf(q) >= 0;
+  // Проверяет, подходит ли карточка под поисковый запрос (пустой запрос подходит всем).
+  function matches(card, searchText) {
+    if (!searchText) return true;
+    const haystack = card.word + '\n' + card.translation + '\n' + (card.example || '') + '\n' +
+      (card.note || '') + '\n' + tagsOf(card).join('\n');
+    return haystack.toLowerCase().includes(searchText);
   }
 
+  // Показывает сообщение об ошибке под формой.
+  function showFormError(errorBox, message) {
+    errorBox.textContent = message;
+    errorBox.hidden = false;
+  }
+
+  // Создаёт текстовое поле с ограничением длины, значением и подсказкой.
+  function createTextField(maxLength, value, placeholder) {
+    const field = document.createElement('input');
+    field.className = FIELD;
+    field.maxLength = maxLength;
+    field.value = value;
+    if (placeholder) field.placeholder = placeholder;
+    return field;
+  }
+
+  // Создаёт выпадающий список из LANGS или POS с выбранным значением.
+  function createSelectField(list, value) {
+    const select = document.createElement('select');
+    select.className = FIELD;
+    makeSelect(select, list, value);
+    return select;
+  }
+
+  // Создаёт поле заметки.
+  function createNoteField(value) {
+    const note = document.createElement('textarea');
+    note.className = AREA;
+    note.maxLength = 1000;
+    note.rows = 2;
+    note.value = value;
+    note.placeholder = 'Моя заметка (необязательно)';
+    return note;
+  }
+
+  // Создаёт все поля формы изменения карточки.
+  function createEditFields(card) {
+    return {
+      word: Object.assign(createTextField(100, card.word), { className: FIELD + ' f-word' }),
+      translation: createTextField(200, card.translation),
+      example: createTextField(300, card.example || '', 'Пример (необязательно)'),
+      lang: createSelectField(LANGS, card.lang),
+      transcription: createTextField(100, card.transcription || '', 'Транскрипция'),
+      pos: createSelectField(POS, card.pos),
+      note: createNoteField(card.note || ''),
+      tags: createTextField(200, tagsOf(card).join(', '), 'Тематики через запятую (необязательно)'),
+      accent: card.accent || ''
+    };
+  }
+
+  // Записывает значения из формы в карточку и сохраняет.
+  function applyEditFields(card, fields) {
+    card.word = fields.word.value.trim();
+    card.translation = fields.translation.value.trim();
+    card.example = fields.example.value.trim();
+    card.lang = fields.lang.value;
+    card.transcription = fields.transcription.value.trim();
+    card.accent = card.transcription ? fields.accent : '';
+    card.pos = fields.pos.value;
+    card.note = fields.note.value.trim();
+    card.tags = parseTags(fields.tags.value);
+    save();
+  }
+
+  // Проверяет форму изменения и сохраняет карточку; при ошибке показывает сообщение.
+  function saveEditedCard(cardId, fields, errorBox) {
+    const word = fields.word.value.trim();
+    const translation = fields.translation.value.trim();
+    if (!word || !translation) {
+      showFormError(errorBox, 'Заполните слово и перевод');
+      return;
+    }
+    if (isDuplicate(word, cardId)) {
+      showFormError(errorBox, 'Такая карточка уже есть');
+      return;
+    }
+    // пока форма была открыта, данные могла обновить другая вкладка — берём свежую запись
+    applyEditFields(findCard(cardId), fields);
+    editingId = null;
+    renderList();
+  }
+
+  // Закрывает форму изменения без сохранения.
+  function cancelEdit() {
+    editingId = null;
+    renderList();
+  }
+
+  // Создаёт ряд кнопок формы изменения.
+  function createEditActions(cardId, fields, errorBox) {
+    const row = document.createElement('div');
+    row.className = ROW;
+    row.appendChild(button('Сохранить', btnCls(B_PRIMARY), function () {
+      saveEditedCard(cardId, fields, errorBox);
+    }));
+    row.appendChild(button('Отмена', btnCls(B_LIGHT), cancelEdit));
+    return row;
+  }
+
+  // Создаёт блок подсказок транскрипции и подключает его к полям слова и языка.
+  function createEditSuggest(fields) {
+    const suggest = document.createElement('div');
+    suggest.className = 'sugg flex flex-wrap gap-2';
+    const refresh = function () {
+      fillSuggest(suggest, fields.word.value, fields.lang.value, function (transcription, accent) {
+        fields.transcription.value = transcription;
+        fields.accent = accent;
+      });
+    };
+    fields.word.addEventListener('input', refresh);
+    fields.lang.addEventListener('change', refresh);
+    fields.transcription.addEventListener('input', function () { fields.accent = ''; });
+    refresh();
+    return suggest;
+  }
+
+  // Создаёт блок с контейнером и дочерними элементами.
+  function createBlock(className, children) {
+    const block = document.createElement('div');
+    block.className = className;
+    children.forEach(function (child) { block.appendChild(child); });
+    return block;
+  }
+
+  // Расставляет поля формы изменения по рядам.
+  function layoutEditFields(item, fields, suggest, errorBox, actions) {
+    const transcriptionColumn = createBlock('f-tr flex min-w-0 flex-col gap-2', [fields.transcription, suggest]);
+    const topRow = createBlock('frow top flex flex-col gap-2',
+      [fields.word, fields.lang, transcriptionColumn, fields.pos]);
+    const rightColumn = createBlock('fcol flex flex-col gap-2', [fields.example, fields.note]);
+    const middleRow = createBlock('frow mid flex flex-col gap-2', [fields.translation, rightColumn]);
+    [topRow, middleRow, fields.tags, errorBox, actions].forEach(function (part) { item.appendChild(part); });
+  }
+
+  // Подписывает все поля формы изменения.
+  function labelEditFields(fields) {
+    addLabel(fields.word, 'edit-word', 'Слово');
+    addLabel(fields.lang, 'edit-lang', 'Язык слова');
+    addLabel(fields.transcription, 'edit-tr', 'Транскрипция');
+    addLabel(fields.pos, 'edit-pos', 'Часть речи');
+    addLabel(fields.translation, 'edit-trans', 'Перевод');
+    addLabel(fields.example, 'edit-example', 'Пример');
+    addLabel(fields.note, 'edit-note', 'Моя заметка');
+    addLabel(fields.tags, 'edit-tags', 'Теги');
+  }
+
+  // Заполняет элемент списка формой изменения карточки.
+  function fillEditItem(item, card) {
+    const fields = createEditFields(card);
+    const errorBox = document.createElement('p');
+    errorBox.className = ERR;
+    errorBox.hidden = true;
+    const actions = createEditActions(card.id, fields, errorBox);
+    const suggest = createEditSuggest(fields);
+    layoutEditFields(item, fields, suggest, errorBox, actions);
+    labelEditFields(fields);
+  }
+
+  // Создаёт span с текстом и классами.
+  function createSpan(className, text) {
+    const span = document.createElement('span');
+    span.className = className;
+    span.textContent = text;
+    return span;
+  }
+
+  // Создаёт заголовок слова: маркер, слово, язык, транскрипция, часть речи, кнопка озвучки.
+  function createWordHead(card, item) {
+    const word = document.createElement('b');
+    word.className = 'text-title font-bold wrap-anywhere';
+    word.textContent = card.word;
+    const head = document.createElement('div');
+    head.className = 'item-top flex flex-wrap items-center gap-2';
+    head.appendChild(makeMarker(card.box, 28));
+    head.appendChild(word);
+    const langLabel = card.lang ? labelOf(LANGS, card.lang) : '';
+    if (langLabel) head.appendChild(createSpan(CHIP, langLabel));
+    if (card.transcription) {
+      const transcription = (card.accent ? accentLabel(card.accent) + ' ' : '') + card.transcription;
+      head.appendChild(createSpan('item-tr text-on-surface-variant wrap-anywhere', transcription));
+    }
+    const posLabel = card.pos ? labelOf(POS, card.pos) : '';
+    if (posLabel) head.appendChild(createSpan(CHIP, posLabel));
+    head.appendChild(button('🔊 Слушать', btnCls(B_LIGHT, 'w-auto') + ' ml-auto', function () { speak(card, item); }));
+    return head;
+  }
+
+  // Создаёт правый столбец: пример и заметка (может остаться пустым).
+  function createExtraColumn(card) {
+    const right = document.createElement('div');
+    right.className = 'item-right flex flex-col gap-2';
+    if (card.example) {
+      const example = createSpan('item-ex block border-l-4 border-primary pl-2 text-label text-on-surface-variant wrap-anywhere [&_b]:text-on-surface', '');
+      fillExample(example, card.example, card.word);
+      right.appendChild(example);
+    }
+    if (card.note) {
+      right.appendChild(createSpan('item-note block border-l-4 border-outline pl-2 text-label whitespace-pre-wrap text-on-surface-variant wrap-anywhere', 'Заметка: ' + card.note));
+    }
+    return right;
+  }
+
+  // Создаёт средний блок: перевод, пример и заметка.
+  function createWordMiddle(card) {
+    const middle = document.createElement('div');
+    middle.className = 'item-mid grid grid-cols-1 items-start gap-4 sm:grid-cols-2 md:grid-cols-1';
+    middle.appendChild(createSpan('item-tl wrap-anywhere', card.translation));
+    const right = createExtraColumn(card);
+    if (right.childNodes.length) middle.appendChild(right);
+    return middle;
+  }
+
+  // Создаёт ряд тегов карточки.
+  function createTagList(card) {
+    const tagList = document.createElement('div');
+    tagList.className = 'item-tags flex flex-wrap gap-2';
+    tagsOf(card).forEach(function (tag) { tagList.appendChild(createSpan(CHIP, tag)); });
+    return tagList;
+  }
+
+  // Удаляет карточку и перерисовывает список.
+  function deleteCard(cardId) {
+    data.cards = data.cards.filter(function (card) { return card.id !== cardId; });
+    if (current === cardId) current = null;
+    confirmId = null;
+    save();
+    renderList();
+  }
+
+  // Снимает запрос на удаление.
+  function cancelDelete() {
+    confirmId = null;
+    renderList();
+  }
+
+  // Открывает форму изменения карточки.
+  function startEdit(cardId) {
+    editingId = cardId;
+    editForm = null;  // новое изменение начинается с сохранённых значений
+    confirmId = null;
+    renderList();
+  }
+
+  // Просит подтвердить удаление карточки.
+  function askDelete(cardId) {
+    confirmId = cardId;
+    renderList();
+  }
+
+  // Создаёт кнопки карточки: изменить и удалить или подтверждение удаления.
+  function createWordActions(card) {
+    const row = document.createElement('div');
+    row.className = ROW;
+    if (card.id === confirmId) {
+      row.appendChild(button('Удалить?', btnCls(B_ERROR), function () { deleteCard(card.id); }));
+      row.appendChild(button('Отмена', btnCls(B_LIGHT), cancelDelete));
+    } else {
+      row.appendChild(button('Изменить', btnCls(B_EDIT), function () { startEdit(card.id); }));
+      row.appendChild(button('Удалить', btnCls(B_ERROR), function () { askDelete(card.id); }));
+    }
+    return row;
+  }
+
+  // Заполняет элемент списка обычным видом карточки.
+  function fillWordItem(item, card) {
+    const text = document.createElement('div');
+    text.className = 'item-text flex flex-col gap-2 wrap-anywhere';
+    text.appendChild(createWordHead(card, item));
+    text.appendChild(createWordMiddle(card));
+    if (tagsOf(card).length) text.appendChild(createTagList(card));
+    item.appendChild(text);
+    item.appendChild(createWordActions(card));
+  }
+
+  // Создаёт элемент списка для карточки: форму изменения или обычный вид.
+  function createCardItem(card) {
+    const item = document.createElement('li');
+    item.className = ITEM;
+    if (card.id === editingId) {
+      editForm = item;
+      fillEditItem(item, card);
+    } else {
+      fillWordItem(item, card);
+    }
+    return item;
+  }
+
+  // Перерисовывает список слов выбранной подборки.
   function renderList() {
     renderLegend();
-    var list = $('list');
+    const list = $('list');
     list.textContent = '';
     renderTagBars();
     refreshAddHelpers();
-    var q = query.trim().toLowerCase();
-    var mine = deckCards();
-    var shown = mine.filter(function (c) { return inScope(c) && matches(c, q); });
+    const searchText = query.trim().toLowerCase();
+    const deckWords = deckCards();
+    const shown = deckWords.filter(function (card) { return inScope(card) && matches(card, searchText); });
 
-    $('deck-empty').hidden = mine.length > 0;
-    $('search-empty').hidden = !(mine.length > 0 && shown.length === 0);
+    $('deck-empty').hidden = deckWords.length > 0;
+    $('search-empty').hidden = !(deckWords.length > 0 && shown.length === 0);
 
-    shown.forEach(function (c) {
-      if (c.id === editingId && editForm) {
+    shown.forEach(function (card) {
+      if (card.id === editingId && editForm) {
         list.appendChild(editForm);
         return;
       }
-      var li = document.createElement('li');
-      li.className = ITEM;
-
-      if (c.id === editingId) {
-        editForm = li;
-        var w = document.createElement('input');
-        w.className = FIELD + ' f-word';
-        w.maxLength = 100;
-        w.value = c.word;
-        var t = document.createElement('input');
-        t.className = FIELD;
-        t.maxLength = 200;
-        t.value = c.translation;
-        var x = document.createElement('input');
-        x.className = FIELD;
-        x.maxLength = 300;
-        x.value = c.example || '';
-        x.placeholder = 'Пример (необязательно)';
-        var lg = document.createElement('select');
-        lg.className = FIELD;
-        makeSelect(lg, LANGS, c.lang);
-        var tn = document.createElement('input');
-        tn.className = FIELD;
-        tn.maxLength = 100;
-        tn.value = c.transcription || '';
-        tn.placeholder = 'Транскрипция';
-        var ps = document.createElement('select');
-        ps.className = FIELD;
-        makeSelect(ps, POS, c.pos);
-        var nt2 = document.createElement('textarea');
-        nt2.className = AREA;
-        nt2.maxLength = 1000;
-        nt2.rows = 2;
-        nt2.value = c.note || '';
-        nt2.placeholder = 'Моя заметка (необязательно)';
-        var tg = document.createElement('input');
-        tg.className = FIELD;
-        tg.maxLength = 200;
-        tg.value = tagsOf(c).join(', ');
-        tg.placeholder = 'Тематики через запятую (необязательно)';
-        var acc2 = c.accent || '';
-        var err = document.createElement('p');
-        err.className = ERR;
-        err.hidden = true;
-        var row = document.createElement('div');
-        row.className = ROW;
-        row.appendChild(button('Сохранить', btnCls(B_PRIMARY), function () {
-          var nw = w.value.trim(), nt = t.value.trim(), nx = x.value.trim();
-          if (!nw || !nt) {
-            err.textContent = 'Заполните слово и перевод';
-            err.hidden = false;
-            return;
-          }
-          if (isDuplicate(nw, c.id)) {
-            err.textContent = 'Такая карточка уже есть';
-            err.hidden = false;
-            return;
-          }
-          // пока форма была открыта, данные могла обновить другая вкладка — берём свежую запись
-          var card = findCard(c.id);
-          card.word = nw;
-          card.translation = nt;
-          card.example = nx;
-          card.lang = lg.value;
-          card.transcription = tn.value.trim();
-          card.accent = card.transcription ? acc2 : '';
-          card.pos = ps.value;
-          card.note = nt2.value.trim();
-          card.tags = parseTags(tg.value);
-          save();
-          editingId = null;
-          renderList();
-        }));
-        row.appendChild(button('Отмена', btnCls(B_LIGHT), function () {
-          editingId = null;
-          renderList();
-        }));
-        var sg = document.createElement('div');
-        sg.className = 'sugg flex flex-wrap gap-2';
-        var refresh = function () {
-          fillSuggest(sg, w.value, lg.value, function (tr, acc) {
-            tn.value = tr;
-            acc2 = acc;
-          });
-        };
-        w.addEventListener('input', refresh);
-        lg.addEventListener('change', refresh);
-        tn.addEventListener('input', function () { acc2 = ''; });
-        refresh();
-        var topRow = document.createElement('div');
-        topRow.className = 'frow top flex flex-col gap-2';
-        var trCol = document.createElement('div');
-        trCol.className = 'f-tr flex min-w-0 flex-col gap-2';
-        trCol.appendChild(tn);
-        trCol.appendChild(sg);
-        [w, lg, trCol, ps].forEach(function (el) { topRow.appendChild(el); });
-        var midRow = document.createElement('div');
-        midRow.className = 'frow mid flex flex-col gap-2';
-        var colR = document.createElement('div');
-        colR.className = 'fcol flex flex-col gap-2';
-        colR.appendChild(x);
-        colR.appendChild(nt2);
-        midRow.appendChild(t);
-        midRow.appendChild(colR);
-        li.appendChild(topRow);
-        li.appendChild(midRow);
-        li.appendChild(tg);
-        li.appendChild(err);
-        li.appendChild(row);
-        addLabel(w, 'edit-word', 'Слово');
-        addLabel(lg, 'edit-lang', 'Язык слова');
-        addLabel(tn, 'edit-tr', 'Транскрипция');
-        addLabel(ps, 'edit-pos', 'Часть речи');
-        addLabel(t, 'edit-trans', 'Перевод');
-        addLabel(x, 'edit-example', 'Пример');
-        addLabel(nt2, 'edit-note', 'Моя заметка');
-        addLabel(tg, 'edit-tags', 'Теги');
-      } else {
-        var text = document.createElement('div');
-        text.className = 'item-text flex flex-col gap-2 wrap-anywhere';
-        var b = document.createElement('b');
-        b.className = 'text-title font-bold wrap-anywhere';
-        b.textContent = c.word;
-        var s = document.createElement('span');
-        s.className = 'item-tl wrap-anywhere';
-        s.textContent = c.translation;
-        var head = document.createElement('div');
-        head.className = 'item-top flex flex-wrap items-center gap-2';
-        head.appendChild(makeMarker(c.box, 28));
-        head.appendChild(b);
-        var langLabel = c.lang ? labelOf(LANGS, c.lang) : '';
-        if (langLabel) {
-          var lc = document.createElement('span');
-          lc.className = CHIP;
-          lc.textContent = langLabel;
-          head.appendChild(lc);
-        }
-        if (c.transcription) {
-          var trs = document.createElement('span');
-          trs.className = 'item-tr text-on-surface-variant wrap-anywhere';
-          trs.textContent = (c.accent ? accentLabel(c.accent) + ' ' : '') + c.transcription;
-          head.appendChild(trs);
-        }
-        var posLabel = c.pos ? labelOf(POS, c.pos) : '';
-        if (posLabel) {
-          var pc = document.createElement('span');
-          pc.className = CHIP;
-          pc.textContent = posLabel;
-          head.appendChild(pc);
-        }
-        head.appendChild(button('🔊 Слушать', btnCls(B_LIGHT, 'w-auto') + ' ml-auto', function () { speak(c, li); }));
-        text.appendChild(head);
-        var mid = document.createElement('div');
-        mid.className = 'item-mid grid grid-cols-1 items-start gap-4 sm:grid-cols-2 md:grid-cols-1';
-        mid.appendChild(s);
-        var right = document.createElement('div');
-        right.className = 'item-right flex flex-col gap-2';
-        if (c.example) {
-          var ex = document.createElement('span');
-          ex.className = 'item-ex block border-l-4 border-primary pl-2 text-label text-on-surface-variant wrap-anywhere [&_b]:text-on-surface';
-          fillExample(ex, c.example, c.word);
-          right.appendChild(ex);
-        }
-        if (c.note) {
-          var nb = document.createElement('span');
-          nb.className = 'item-note block border-l-4 border-outline pl-2 text-label whitespace-pre-wrap text-on-surface-variant wrap-anywhere';
-          nb.textContent = 'Заметка: ' + c.note;
-          right.appendChild(nb);
-        }
-        if (right.childNodes.length) mid.appendChild(right);
-        text.appendChild(mid);
-        if (tagsOf(c).length) {
-          var tl = document.createElement('div');
-          tl.className = 'item-tags flex flex-wrap gap-2';
-          tagsOf(c).forEach(function (tt) {
-            var ch = document.createElement('span');
-            ch.className = CHIP;
-            ch.textContent = tt;
-            tl.appendChild(ch);
-          });
-          text.appendChild(tl);
-        }
-        var row2 = document.createElement('div');
-        row2.className = ROW;
-        if (c.id === confirmId) {
-          row2.appendChild(button('Удалить?', btnCls(B_ERROR), function () {
-            data.cards = data.cards.filter(function (y) { return y.id !== c.id; });
-            if (current === c.id) current = null;
-            confirmId = null;
-            save();
-            renderList();
-          }));
-          row2.appendChild(button('Отмена', btnCls(B_LIGHT), function () {
-            confirmId = null;
-            renderList();
-          }));
-        } else {
-          row2.appendChild(button('Изменить', btnCls(B_EDIT), function () {
-            editingId = c.id;
-            editForm = null;  // новое изменение начинается с сохранённых значений
-            confirmId = null;
-            renderList();
-          }));
-          row2.appendChild(button('Удалить', btnCls(B_ERROR), function () {
-            confirmId = c.id;
-            renderList();
-          }));
-        }
-        li.appendChild(text);
-        li.appendChild(row2);
-      }
-      list.appendChild(li);
+      list.appendChild(createCardItem(card));
     });
   }
 
   // ---------- маркер уровня из 5 частей ----------
-  var SVGNS = 'http://www.w3.org/2000/svg';
-  var animating = false;
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  let animating = false;
 
+  // Проверяет, просит ли система убрать анимацию.
   function reducedMotion() {
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
-  function partPath(i) {
-    var a1 = (-90 + i * 72 + 2) * Math.PI / 180, a2 = (-90 + (i + 1) * 72 - 2) * Math.PI / 180;
-    var r = 19, c = 20;
-    var x1 = c + r * Math.cos(a1), y1 = c + r * Math.sin(a1);
-    var x2 = c + r * Math.cos(a2), y2 = c + r * Math.sin(a2);
-    return 'M' + c + ',' + c + ' L' + x1.toFixed(2) + ',' + y1.toFixed(2) +
-      ' A' + r + ',' + r + ' 0 0 1 ' + x2.toFixed(2) + ',' + y2.toFixed(2) + ' Z';
+  // Строит контур одной из пяти частей маркера (SVG-путь).
+  function partPath(partIndex) {
+    const startAngle = (-90 + partIndex * 72 + 2) * Math.PI / 180;
+    const endAngle = (-90 + (partIndex + 1) * 72 - 2) * Math.PI / 180;
+    const radius = 19;
+    const center = 20;
+    const startX = center + radius * Math.cos(startAngle);
+    const startY = center + radius * Math.sin(startAngle);
+    const endX = center + radius * Math.cos(endAngle);
+    const endY = center + radius * Math.sin(endAngle);
+    return 'M' + center + ',' + center + ' L' + startX.toFixed(2) + ',' + startY.toFixed(2) +
+      ' A' + radius + ',' + radius + ' 0 0 1 ' + endX.toFixed(2) + ',' + endY.toFixed(2) + ' Z';
   }
 
-  function paintMarker(el, box) {
-    var parts = el.querySelectorAll('path');
-    for (var i = 0; i < parts.length; i++) {
-      var on = i < box;
-      parts[i].setAttribute('class', (on ? 'fill-primary stroke-primary' : 'fill-surface-container stroke-outline') + ' transition-colors duration-200');
+  // Закрашивает столько частей маркера, каков уровень.
+  function paintMarker(marker, level) {
+    const parts = marker.querySelectorAll('path');
+    for (let index = 0; index < parts.length; index++) {
+      const isOn = index < level;
+      parts[index].setAttribute('class', (isOn ? 'fill-primary stroke-primary' : 'fill-surface-container stroke-outline') + ' transition-colors duration-200');
     }
   }
 
-  // size — сторона в px; word — слово для подсказки на карте (необязательно)
-  function makeMarker(box, size, word) {
-    box = Math.max(0, Math.min(5, box || 0));
-    var wrap = document.createElement('span');
-    wrap.className = 'marker inline-block flex-none leading-none motion-reduce:animate-none';
-    wrap.style.width = size + 'px';
-    wrap.style.height = size + 'px';
-    var label = 'Уровень ' + box + ' из 5';
-    if (word) label = word + ': ' + label;
-    wrap.title = label;
-    wrap.setAttribute('role', 'img');
-    wrap.setAttribute('aria-label', label);
-    var svg = document.createElementNS(SVGNS, 'svg');
+  // Создаёт SVG маркера с пятью частями.
+  function createMarkerSvg() {
+    const svg = document.createElementNS(SVGNS, 'svg');
     svg.setAttribute('viewBox', '0 0 40 40');
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('class', 'block h-full w-full');
-    for (var i = 0; i < 5; i++) {
-      var path = document.createElementNS(SVGNS, 'path');
-      path.setAttribute('d', partPath(i));
+    for (let index = 0; index < 5; index++) {
+      const path = document.createElementNS(SVGNS, 'path');
+      path.setAttribute('d', partPath(index));
       path.setAttribute('stroke-width', '1');
       path.setAttribute('stroke-linejoin', 'round');
       svg.appendChild(path);
     }
-    wrap.appendChild(svg);
-    paintMarker(wrap, box);
+    return svg;
+  }
+
+  // Создаёт маркер уровня; size — сторона в px; word — слово для подсказки на карте (необязательно).
+  function makeMarker(box, size, word) {
+    const level = Math.max(0, Math.min(5, toNumberOrZero(box)));
+    const wrap = document.createElement('span');
+    wrap.className = 'marker inline-block flex-none leading-none motion-reduce:animate-none';
+    wrap.style.width = size + 'px';
+    wrap.style.height = size + 'px';
+    let label = 'Уровень ' + level + ' из 5';
+    if (word) label = word + ': ' + label;
+    wrap.title = label;
+    wrap.setAttribute('role', 'img');
+    wrap.setAttribute('aria-label', label);
+    wrap.appendChild(createMarkerSvg());
+    paintMarker(wrap, level);
     return wrap;
   }
 
-  // увеличивается, меняет заливку и возвращается; всего ~0,5 с
-  function animateMarker(el, from, to) {
-    paintMarker(el, from);
-    el.classList.remove('marker-pop', 'animate-marker-pop');
-    void el.offsetWidth;
-    el.classList.add('marker-pop', 'animate-marker-pop');
+  // Увеличивает маркер, меняет заливку и возвращает назад; всего ~0,5 с.
+  function animateMarker(marker, fromLevel, toLevel) {
+    paintMarker(marker, fromLevel);
+    marker.classList.remove('marker-pop', 'animate-marker-pop');
+    void marker.offsetWidth;
+    marker.classList.add('marker-pop', 'animate-marker-pop');
     setTimeout(function () {
-      paintMarker(el, to);
-      el.title = 'Уровень ' + to + ' из 5';
-      el.setAttribute('aria-label', el.title);
+      paintMarker(marker, toLevel);
+      marker.title = 'Уровень ' + toLevel + ' из 5';
+      marker.setAttribute('aria-label', marker.title);
     }, 200);
   }
 
-  function button(label, cls, onClick) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = cls;
-    b.textContent = label;
-    b.addEventListener('click', onClick);
-    return b;
+  // Создаёт кнопку с подписью, классами и обработчиком нажатия.
+  function button(label, className, onClick) {
+    const element = document.createElement('button');
+    element.type = 'button';
+    element.className = className;
+    element.textContent = label;
+    element.addEventListener('click', onClick);
+    return element;
   }
 
-  function addCard(e) {
-    e.preventDefault();
-    var w = $('in-word').value.trim();
-    var t = $('in-trans').value.trim();
-    var x = $('in-example').value.trim();
-    var err = $('form-error');
-    if (!w || !t) {
-      err.textContent = 'Заполните слово и перевод';
-      err.hidden = false;
-      return;
-    }
-    if (isDuplicate(w, null)) {
-      err.textContent = 'Такая карточка уже есть';
-      err.hidden = false;
-      return;
-    }
-    err.hidden = true;
-    $('form-note').hidden = true;
-    data.cards.push({
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      word: w,
-      translation: t,
-      example: x,
+  // Читает значения полей формы добавления слова.
+  function readAddForm() {
+    return {
+      word: $('in-word').value.trim(),
+      translation: $('in-trans').value.trim(),
+      example: $('in-example').value.trim(),
       lang: $('in-lang').value,
       transcription: $('in-tr').value.trim(),
-      accent: $('in-tr').value.trim() ? addAccent : '',
       pos: $('in-pos').value,
       note: $('in-note').value.trim(),
-      tags: parseTags($('in-tags').value),
+      tags: parseTags($('in-tags').value)
+    };
+  }
+
+  // Создаёт новый id карточки.
+  function makeCardId() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  // Собирает новую карточку из значений формы.
+  function createCardRecord(fields) {
+    return {
+      id: makeCardId(),
+      word: fields.word,
+      translation: fields.translation,
+      example: fields.example,
+      lang: fields.lang,
+      transcription: fields.transcription,
+      accent: fields.transcription ? addAccent : '',
+      pos: fields.pos,
+      note: fields.note,
+      tags: fields.tags,
       box: 0,
       due: data.step,
       nextReview: today(),
@@ -1681,38 +1776,62 @@
       known: 0,
       unknown: 0,
       deck: activeDeck().id
+    };
+  }
+
+  // Очищает форму добавления слова (язык остаётся) и ставит курсор в поле слова.
+  function clearAddForm() {
+    ['in-word', 'in-trans', 'in-example', 'in-tr', 'in-pos', 'in-note', 'in-tags'].forEach(function (id) {
+      $(id).value = '';
     });
-    settings.lastLang = $('in-lang').value;
-    saveSettings();
-    save();
-    takeIntoSession(data.cards[data.cards.length - 1]);
-    $('in-word').value = '';
-    $('in-trans').value = '';
-    $('in-example').value = '';
-    $('in-tr').value = '';
-    $('in-pos').value = '';
-    $('in-note').value = '';
-    $('in-tags').value = '';
     addAccent = '';
     $('in-word').focus();
-    renderList();
-    // новое слово могли скрыть тема, поиск или оба сразу — говорим, что нажать
-    var last = data.cards[data.cards.length - 1];
-    var offTag = !inScope(last);
-    var offSearch = !matches(last, query.trim().toLowerCase());
-    if (offTag || offSearch) {
-      $('form-note').textContent = offTag && offSearch
-        ? 'Добавлено вне выбранной темы и поиска — нажмите «Все» и «Сбросить», чтобы увидеть'
-        : offTag
-          ? 'Добавлено вне выбранной темы — нажмите «Все», чтобы увидеть'
-          : 'Добавлено, но скрыто поиском — нажмите «Сбросить», чтобы увидеть';
-      $('form-note').hidden = false;
+  }
+
+  // Говорит, что нажать, если новое слово скрыли тема, поиск или оба сразу.
+  function showHiddenNote(card) {
+    const isOffTag = !inScope(card);
+    const isOffSearch = !matches(card, query.trim().toLowerCase());
+    if (!isOffTag && !isOffSearch) return;
+    let message = 'Добавлено, но скрыто поиском — нажмите «Сбросить», чтобы увидеть';
+    if (isOffTag && isOffSearch) {
+      message = 'Добавлено вне выбранной темы и поиска — нажмите «Все» и «Сбросить», чтобы увидеть';
+    } else if (isOffTag) {
+      message = 'Добавлено вне выбранной темы — нажмите «Все», чтобы увидеть';
     }
+    $('form-note').textContent = message;
+    $('form-note').hidden = false;
+  }
+
+  // Проверяет форму и добавляет новую карточку в выбранную подборку.
+  function addCard(submitEvent) {
+    submitEvent.preventDefault();
+    const fields = readAddForm();
+    const errorBox = $('form-error');
+    if (!fields.word || !fields.translation) {
+      showFormError(errorBox, 'Заполните слово и перевод');
+      return;
+    }
+    if (isDuplicate(fields.word, null)) {
+      showFormError(errorBox, 'Такая карточка уже есть');
+      return;
+    }
+    errorBox.hidden = true;
+    $('form-note').hidden = true;
+    const card = createCardRecord(fields);
+    data.cards.push(card);
+    settings.lastLang = fields.lang;
+    saveSettings();
+    save();
+    takeIntoSession(card);
+    clearAddForm();
+    renderList();
+    showHiddenNote(card);
     refreshAddHelpers();
   }
 
-  // новая карточка попадает в тренировку: в идущую сессию — в конец очереди (кроме повтора сложных),
-  // после итога (в том числе итога повтора) — новая сессия
+  // Новая карточка попадает в тренировку: в идущую сессию — в конец очереди (кроме повтора сложных),
+  // после итога (в том числе итога повтора) — новая сессия.
   function takeIntoSession(card) {
     if (!sessionQueue) return;
     if (!sessionQueue.length) {
@@ -1724,29 +1843,59 @@
   }
 
   // ---------- другая вкладка ----------
-  // слова или подборки изменили в другой вкладке: берём свежие, чтобы не затереть их при сохранении
-  function reloadData(e) {
-    if (e.key !== KEY && e.key !== null) return;
-    var had = {};
-    data.cards.forEach(function (c) { had[c.id] = true; });
+  // Перерисовывает открытую вкладку после обновления данных.
+  function refreshAfterReload() {
+    // открытую форму изменения не перерисовываем, иначе пропадёт набранный текст
+    if (!$('view-train').hidden) {
+      renderTrain();
+    } else if (!$('view-decks').hidden) {
+      if (!data.decks.some(function (deck) { return deck.id === deckEditId; })) renderDecks();
+    } else if (!findCard(editingId)) {
+      renderList();
+    }
+  }
+
+  // Слова или подборки изменили в другой вкладке: берём свежие, чтобы не затереть их при сохранении.
+  function reloadData(storageEvent) {
+    if (storageEvent.key !== KEY && storageEvent.key !== null) return;
+    const knownIds = {};
+    data.cards.forEach(function (card) { knownIds[card.id] = true; });
     data = load();
     // слова, добавленные в другой вкладке в выбранную здесь подборку
-    deckCards().forEach(function (c) { if (!had[c.id]) takeIntoSession(c); });
+    deckCards().forEach(function (card) { if (!knownIds[card.id]) takeIntoSession(card); });
     renderDeckName();
-    // открытую форму изменения не перерисовываем, иначе пропадёт набранный текст
-    if (!$('view-train').hidden) renderTrain();
-    else if (!$('view-decks').hidden) {
-      if (!data.decks.some(function (k) { return k.id === deckEditId; })) renderDecks();
-    } else if (!findCard(editingId)) renderList();
+    refreshAfterReload();
   }
 
   // ---------- запуск ----------
+  // Перерисовывает мини-карту, если ширина блока изменилась.
+  function onMiniMapResize() {
+    const width = $('mini-map').clientWidth;
+    if (width && width !== miniWidth) renderMiniMap(miniCur);
+  }
+
+  // Озвучивает карточку, которая сейчас в тренировке.
+  function speakCurrentCard() {
+    const card = findCard(current);
+    if (card) speak(card, $('train-box'));
+  }
+
+  // Начинает новую тренировку: по всем словам или только по тем, что пора повторить.
+  function restartTraining(isPracticeAll) {
+    practiceAll = isPracticeAll;
+    resetSession();
+    renderTrain();
+  }
+
+  // Меняет текст поиска и перерисовывает список.
+  function setSearchQuery(text) {
+    query = text;
+    renderList();
+  }
+
   window.addEventListener('storage', reloadData);
   // повернули телефон или изменили окно: пересчитываем, сколько маркеров входит в ряд
-  new ResizeObserver(function () {
-    var w = $('mini-map').clientWidth;
-    if (w && w !== miniWidth) renderMiniMap(miniCur);
-  }).observe($('mini-map'));
+  new ResizeObserver(onMiniMapResize).observe($('mini-map'));
   $('tab-train').addEventListener('click', function () { showTab('train'); });
   $('tab-deck').addEventListener('click', function () { showTab('deck'); });
   $('tab-map').addEventListener('click', function () { showTab('map'); });
@@ -1757,35 +1906,20 @@
   $('in-lang').addEventListener('change', refreshAddHelpers);
   $('in-tr').addEventListener('input', function () { addAccent = ''; });
   refreshAddHelpers();
-  $('btn-speak').addEventListener('click', function () {
-    var c = findCard(current);
-    if (c) speak(c, $('train-box'));
-  });
+  $('btn-speak').addEventListener('click', speakCurrentCard);
   $('card').addEventListener('click', flip);
   $('btn-show').addEventListener('click', flip);
   $('btn-known').addEventListener('click', function () { answer(true); });
   $('btn-unknown').addEventListener('click', function () { answer(false); });
   $('btn-dir').addEventListener('click', toggleDirection);
-  $('btn-practice').addEventListener('click', function () {
-    practiceAll = true;
-    resetSession();
-    renderTrain();
-  });
+  $('btn-practice').addEventListener('click', function () { restartTraining(true); });
   $('btn-repeat').addEventListener('click', startRepeat);
-  $('btn-new').addEventListener('click', function () {
-    practiceAll = false;
-    resetSession();
-    renderTrain();
-  });
+  $('btn-new').addEventListener('click', function () { restartTraining(false); });
   $('add-form').addEventListener('submit', addCard);
-  $('search').addEventListener('input', function () {
-    query = $('search').value;
-    renderList();
-  });
+  $('search').addEventListener('input', function () { setSearchQuery($('search').value); });
   $('btn-reset').addEventListener('click', function () {
     $('search').value = '';
-    query = '';
-    renderList();
+    setSearchQuery('');
   });
 
   renderDeckName();
