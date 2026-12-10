@@ -169,9 +169,9 @@
           <button type="submit" class="min-h-11 cursor-pointer rounded-sm border px-4 py-2 text-body font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong disabled:cursor-not-allowed disabled:border-outline-variant disabled:bg-outline-variant disabled:text-on-surface-variant w-full border-primary bg-primary text-on-primary-button enabled:hover:bg-primary/85 enabled:hover:shadow-level1 enabled:active:bg-primary/70">Создать</button>
           <p id="deck-error" class="error m-0 rounded-sm bg-error-container px-4 py-2 font-semibold text-on-error-container" hidden></p>
         </form>
+      <div id="legend" class="legend mb-4 flex flex-wrap items-center justify-center gap-4 text-center text-label text-on-surface-variant md:col-span-full" role="group" aria-label="Легенда"></div>
       <div class="map-main min-w-0 max-md:group-[.panel-open]:pb-[52vh]">
         <ul id="deck-list" class="list grid grid-cols-1 items-start gap-4 sm:grid-cols-2 md:group-[.panel-open]:grid-cols-1 lg:grid-cols-3 lg:group-[.panel-open]:grid-cols-2"></ul>
-        <div id="map-legend" class="legend my-4 flex flex-wrap items-center justify-center gap-4 text-center text-label text-on-surface-variant" role="group" aria-label="Легенда"></div>
       </div>
       <aside id="deck-panel" class="deck-panel overflow-y-auto rounded-lg border border-outline bg-surface-container p-4 text-on-surface shadow-level2 wrap-anywhere max-md:fixed max-md:inset-x-2 max-md:bottom-22 max-md:z-9 max-md:max-h-[50vh] max-md:[@media(max-height:500px)]:max-h-[calc(100dvh-96px)] max-md:[@media(max-height:500px)]:flex max-md:[@media(max-height:500px)]:flex-col md:sticky md:top-4 md:max-h-[calc(100vh-32px)]" aria-label="Панель подборки" hidden></aside>
     </section>
@@ -215,7 +215,7 @@
         <button type="button" id="btn-reset" class="min-h-11 cursor-pointer rounded-sm border px-4 py-2 text-body font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong disabled:cursor-not-allowed disabled:border-outline-variant disabled:bg-outline-variant disabled:text-on-surface-variant w-auto border-outline-variant bg-secondary-container text-on-secondary-container enabled:hover:bg-secondary-container/70 enabled:hover:shadow-level1 enabled:active:bg-outline-variant">Сбросить</button>
       </div>
 
-      <div id="legend" class="legend my-4 flex flex-wrap items-center justify-center gap-4 text-center text-label text-on-surface-variant" role="group" aria-label="Легенда"></div>
+      <div id="legend-deck" class="legend my-4 flex flex-wrap items-center justify-center gap-4 text-center text-label text-on-surface-variant" role="group" aria-label="Легенда"></div>
       <div id="tag-bar-deck" class="tag-bar mb-4 flex flex-wrap gap-2" hidden></div>
 
       <p id="deck-empty" class="hint py-6 text-center text-on-surface" hidden>Добавьте первую карточку</p>
