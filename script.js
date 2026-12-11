@@ -1903,9 +1903,27 @@
     return '';
   }
 
+  // Проверяет e-mail: возвращает текст ошибки или пустую строку, если адрес правильный.
+  function validateFeedbackEmail(value) {
+    const checkText = 'Проверьте e-mail, пример: anna@mail.ru';
+    if (value === '') return 'Введите e-mail';
+    if (!value.includes('@')) return 'В e-mail нужен знак @';
+    const parts = value.split('@');
+    if (parts.length !== 2) return checkText;
+    const localPart = parts[0];
+    const domain = parts[1];
+    if (!domain.includes('.')) return 'После @ нужен домен, например mail.ru';
+    if (localPart.length > 64) return 'До @ — не больше 64 символов';
+    if (value.length > 100) return checkText;
+    if (!/^[A-Za-z0-9_+-]+(\.[A-Za-z0-9_+-]+)*$/.test(localPart)) return checkText;
+    if (!/^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(domain)) return checkText;
+    return '';
+  }
+
   // Правила проверки полей формы обратной связи: id поля → функция проверки, по порядку полей на странице.
   const FEEDBACK_RULES = {
-    'feedback-name': validateFeedbackName
+    'feedback-name': validateFeedbackName,
+    'feedback-contact': validateFeedbackEmail
   };
 
   // Возвращает текст ошибки для поля формы обратной связи (пустая строка — ошибки нет).
