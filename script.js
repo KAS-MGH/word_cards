@@ -1920,10 +1920,81 @@
     return '';
   }
 
+  // Проверяет номер телефона: возвращает текст ошибки или пустую строку, если номер правильный.
+  function validateFeedbackPhone(value) {
+    const digits = value.replace(/\D/g, '');
+    if (digits === '') return 'Введите номер телефона';
+    if (digits[0] === '7') {
+      if (digits.length !== 11) return 'Номер неполный: нужно 10 цифр после +7';
+    } else if (digits.length < 8 || digits.length > 15) {
+      return 'Номер с кодом страны: от 8 до 15 цифр';
+    }
+    return '';
+  }
+
+  // Раскладывает 10 цифр после +7 по шаблону +7 (XXX) XXX XX XX (сколько цифр уже введено).
+  function formatKazakhPhone(rest) {
+    let text = '+7';
+    if (rest.length > 0) text += ' (' + rest.slice(0, 3);
+    if (rest.length > 3) text += ') ' + rest.slice(3, 6);
+    if (rest.length > 6) text += ' ' + rest.slice(6, 8);
+    if (rest.length > 8) text += ' ' + rest.slice(8, 10);
+    return text;
+  }
+
+  // Раскладывает цифры международного номера: + и группы 2, 2, 4, 4, 3 через пробел.
+  function formatInternationalPhone(digits) {
+    const groupSizes = [2, 2, 4, 4, 3];
+    const groups = [];
+    let start = 0;
+    groupSizes.forEach(function (size) {
+      if (start < digits.length) groups.push(digits.slice(start, start + size));
+      start += size;
+    });
+    return '+' + groups.join(' ');
+  }
+
+  // Превращает введённый текст в номер по маске: 7 или 8 в начале — +7 (XXX) XXX XX XX, иначе + и до 15 цифр.
+  function formatPhone(raw) {
+    const hasPlus = raw.trim().startsWith('+');
+    const digits = raw.replace(/\D/g, '');
+    if (digits === '') return hasPlus ? '+' : '';
+    const isKazakh = digits[0] === '7' || (digits[0] === '8' && !hasPlus);
+    if (isKazakh) return formatKazakhPhone(digits.slice(1, 11));
+    return formatInternationalPhone(digits.slice(0, 15));
+  }
+
+  // Находит место в тексте сразу после заданного числа цифр (для курсора после маски).
+  function positionAfterDigits(text, digitCount) {
+    if (digitCount === 0) return text.startsWith('+') ? 1 : 0;
+    let seen = 0;
+    for (let i = 0; i < text.length; i++) {
+      if (/\d/.test(text[i])) seen++;
+      if (seen === digitCount) return i + 1;
+    }
+    return text.length;
+  }
+
+  // Во время набора в поле «Номер телефона» применяет маску и оставляет курсор после той же цифры.
+  function applyPhoneMask(event) {
+    const field = event.target;
+    const raw = field.value;
+    const caret = field.selectionStart === null ? raw.length : field.selectionStart;
+    const digitsBeforeCaret = raw.slice(0, caret).replace(/\D/g, '').length;
+    const masked = formatPhone(raw);
+    if (masked === raw) return;
+    field.value = masked;
+    if (document.activeElement === field) {
+      const position = positionAfterDigits(masked, digitsBeforeCaret);
+      field.setSelectionRange(position, position);
+    }
+  }
+
   // Правила проверки полей формы обратной связи: id поля → функция проверки, по порядку полей на странице.
   const FEEDBACK_RULES = {
     'feedback-name': validateFeedbackName,
-    'feedback-contact': validateFeedbackEmail
+    'feedback-contact': validateFeedbackEmail,
+    'feedback-phone': validateFeedbackPhone
   };
 
   // Возвращает текст ошибки для поля формы обратной связи (пустая строка — ошибки нет).
@@ -1998,6 +2069,7 @@
   $('tab-map').addEventListener('click', function () { showTab('map'); });
   $('deck-form').addEventListener('submit', createDeck);
   $('feedback-form').addEventListener('submit', sendFeedback);
+  $('feedback-phone').addEventListener('input', applyPhoneMask);
   $('feedback-form').addEventListener('input', recheckFeedbackField);
   makeSelect($('in-lang'), LANGS, settings.lastLang);
   makeSelect($('in-pos'), POS, '');
