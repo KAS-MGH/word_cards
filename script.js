@@ -1893,11 +1893,83 @@
     renderList();
   }
 
-  // Принимает форму обратной связи: показывает «Спасибо» и очищает поля, никуда не отправляет.
+  // Проверяет имя: возвращает текст ошибки или пустую строку, если имя правильное.
+  function validateFeedbackName(value) {
+    if (value === '') return 'Введите имя';
+    if (value.length > 100) return 'Не больше 100 символов, сейчас ' + value.length;
+    if (!/^[\p{L} -]+$/u.test(value)) return 'Только буквы, пробел, дефис';
+    if (!/^\p{L}+([ -]\p{L}+)*$/u.test(value)) return 'Пробел и дефис — только между буквами';
+    if (value.replace(/[ -]/g, '').length < 2) return 'Имя — минимум 2 буквы';
+    return '';
+  }
+
+  // Правила проверки полей формы обратной связи: id поля → функция проверки, по порядку полей на странице.
+  const FEEDBACK_RULES = {
+    'feedback-name': validateFeedbackName
+  };
+
+  // Возвращает текст ошибки для поля формы обратной связи (пустая строка — ошибки нет).
+  function getFeedbackError(field) {
+    const validate = FEEDBACK_RULES[field.id];
+    if (!validate) return '';
+    return validate(field.value.trim());
+  }
+
+  // Показывает текст ошибки под полем и делает рамку поля красной.
+  function showFieldError(field, text) {
+    const errorBox = $(field.id + '-error');
+    errorBox.textContent = text;
+    errorBox.hidden = false;
+    field.setAttribute('aria-invalid', 'true');
+  }
+
+  // Убирает текст ошибки под полем и красную рамку.
+  function hideFieldError(field) {
+    const errorBox = $(field.id + '-error');
+    errorBox.textContent = '';
+    errorBox.hidden = true;
+    field.removeAttribute('aria-invalid');
+  }
+
+  // Проверяет все поля формы обратной связи, показывает ошибки и возвращает первое поле с ошибкой (или null).
+  function validateFeedbackForm() {
+    let firstInvalid = null;
+    Object.keys(FEEDBACK_RULES).forEach(function (id) {
+      const field = $(id);
+      const text = getFeedbackError(field);
+      if (text === '') {
+        hideFieldError(field);
+      } else {
+        showFieldError(field, text);
+        if (firstInvalid === null) firstInvalid = field;
+      }
+    });
+    return firstInvalid;
+  }
+
+  // Во время набора: если под полем уже есть ошибка — обновляет её или убирает, когда поле стало правильным.
+  function recheckFeedbackField(event) {
+    const field = event.target;
+    if (!FEEDBACK_RULES[field.id] || !field.hasAttribute('aria-invalid')) return;
+    const text = getFeedbackError(field);
+    if (text === '') {
+      hideFieldError(field);
+    } else {
+      showFieldError(field, text);
+    }
+  }
+
+  // Принимает форму обратной связи: при ошибках показывает их, иначе — «Спасибо» и очищает поля, никуда не отправляет.
   function sendFeedback(event) {
     event.preventDefault();
-    $('feedback-form').reset();
-    $('feedback-note').hidden = false;
+    const firstInvalid = validateFeedbackForm();
+    if (firstInvalid !== null) {
+      $('feedback-note').hidden = true;
+      firstInvalid.focus();
+    } else {
+      $('feedback-form').reset();
+      $('feedback-note').hidden = false;
+    }
   }
 
   window.addEventListener('storage', reloadData);
@@ -1908,6 +1980,7 @@
   $('tab-map').addEventListener('click', function () { showTab('map'); });
   $('deck-form').addEventListener('submit', createDeck);
   $('feedback-form').addEventListener('submit', sendFeedback);
+  $('feedback-form').addEventListener('input', recheckFeedbackField);
   makeSelect($('in-lang'), LANGS, settings.lastLang);
   makeSelect($('in-pos'), POS, '');
   $('in-word').addEventListener('input', refreshAddHelpers);
