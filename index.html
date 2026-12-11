@@ -174,6 +174,19 @@
         <ul id="deck-list" class="list grid grid-cols-1 items-start gap-4 sm:grid-cols-2 md:group-[.panel-open]:grid-cols-1 lg:grid-cols-3 lg:group-[.panel-open]:grid-cols-2"></ul>
       </div>
       <aside id="deck-panel" class="deck-panel overflow-y-auto rounded-lg border border-outline bg-surface-container p-4 text-on-surface shadow-level2 wrap-anywhere max-md:fixed max-md:inset-x-2 max-md:bottom-22 max-md:z-9 max-md:max-h-[50vh] max-md:[@media(max-height:500px)]:max-h-[calc(100dvh-96px)] max-md:[@media(max-height:500px)]:flex max-md:[@media(max-height:500px)]:flex-col md:sticky md:top-4 md:max-h-[calc(100vh-32px)]" aria-label="Панель подборки" hidden></aside>
+      <section id="feedback" class="mt-8 p-4 rounded-lg border border-outline-variant bg-surface-container text-on-surface shadow-level1 md:col-span-full" aria-labelledby="feedback-title">
+        <h3 id="feedback-title" class="mb-2 text-title font-semibold text-on-surface">Обратная связь</h3>
+        <form id="feedback-form" class="flex flex-col gap-2" autocomplete="off">
+          <label for="feedback-name" class="text-label font-semibold text-on-surface-variant">Имя</label>
+          <input id="feedback-name" class="w-full min-h-11 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong" type="text" maxlength="100">
+          <label for="feedback-contact" class="text-label font-semibold text-on-surface-variant">E-mail/Номер</label>
+          <input id="feedback-contact" class="w-full min-h-11 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong" type="text" maxlength="100">
+          <label for="feedback-message" class="text-label font-semibold text-on-surface-variant">Сообщение</label>
+          <textarea id="feedback-message" class="w-full min-h-24 rounded-sm border border-outline bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong resize-y" rows="4" maxlength="1000"></textarea>
+          <button type="submit" class="mt-2 min-h-11 cursor-pointer rounded-sm border px-4 py-2 text-body font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong w-full border-primary bg-primary text-on-primary-button hover:bg-primary/85 hover:shadow-level1 active:bg-primary/70">Отправить</button>
+          <p id="feedback-note" class="m-0 rounded-sm border-2 border-primary bg-primary-container px-4 py-2 font-semibold text-on-primary-container" role="status" hidden>Спасибо, сообщение получено</p>
+        </form>
+      </section>
     </section>
 
     <section id="view-deck" hidden>

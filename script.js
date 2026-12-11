@@ -1893,6 +1893,13 @@
     renderList();
   }
 
+  // Принимает форму обратной связи: показывает «Спасибо» и очищает поля, никуда не отправляет.
+  function sendFeedback(event) {
+    event.preventDefault();
+    $('feedback-form').reset();
+    $('feedback-note').hidden = false;
+  }
+
   window.addEventListener('storage', reloadData);
   // повернули телефон или изменили окно: пересчитываем, сколько маркеров входит в ряд
   new ResizeObserver(onMiniMapResize).observe($('mini-map'));
@@ -1900,6 +1907,7 @@
   $('tab-deck').addEventListener('click', function () { showTab('deck'); });
   $('tab-map').addEventListener('click', function () { showTab('map'); });
   $('deck-form').addEventListener('submit', createDeck);
+  $('feedback-form').addEventListener('submit', sendFeedback);
   makeSelect($('in-lang'), LANGS, settings.lastLang);
   makeSelect($('in-pos'), POS, '');
   $('in-word').addEventListener('input', refreshAddHelpers);
