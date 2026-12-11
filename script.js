@@ -1932,6 +1932,14 @@
     return '';
   }
 
+  // Проверяет сообщение: возвращает текст ошибки или пустую строку, если длина от 10 до 300 символов.
+  function validateFeedbackMessage(value) {
+    if (value === '') return 'Напишите сообщение';
+    if (value.length < 10) return 'Минимум 10 символов, сейчас ' + value.length;
+    if (value.length > 300) return 'Не больше 300 символов, сейчас ' + value.length;
+    return '';
+  }
+
   // Раскладывает 10 цифр после +7 по шаблону +7 (XXX) XXX XX XX (сколько цифр уже введено).
   function formatKazakhPhone(rest) {
     let text = '+7';
@@ -1994,7 +2002,8 @@
   const FEEDBACK_RULES = {
     'feedback-name': validateFeedbackName,
     'feedback-contact': validateFeedbackEmail,
-    'feedback-phone': validateFeedbackPhone
+    'feedback-phone': validateFeedbackPhone,
+    'feedback-message': validateFeedbackMessage
   };
 
   // Возвращает текст ошибки для поля формы обратной связи (пустая строка — ошибки нет).
