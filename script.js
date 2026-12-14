@@ -1989,10 +1989,17 @@
     return '+' + groups.join(' ');
   }
 
+  // Дописывает 7 к номеру, набранному без 8 и +7: начало 70 или 747 — это уже код оператора.
+  function addCountryCode(digits) {
+    const startsWithOperatorCode = /^(70|747)/.test(digits);
+    return startsWithOperatorCode ? '7' + digits : digits;
+  }
+
   // Превращает введённый текст в номер по маске: 7 или 8 в начале — +7 (XXX) XXX XX XX, иначе + и до 15 цифр.
-  function formatPhone(raw) {
+  function formatPhone(raw, isDeleting) {
     const hasPlus = raw.trim().startsWith('+');
-    const digits = raw.replace(/\D/g, '');
+    const typed = raw.replace(/\D/g, '');
+    const digits = isDeleting ? typed : addCountryCode(typed);
     if (digits === '') return hasPlus ? '+' : '';
     const isKazakh = digits[0] === '7' || (digits[0] === '8' && !hasPlus);
     if (isKazakh) return formatKazakhPhone(digits.slice(1, 11));
@@ -2016,11 +2023,13 @@
     const raw = field.value;
     const caret = field.selectionStart === null ? raw.length : field.selectionStart;
     const digitsBeforeCaret = raw.slice(0, caret).replace(/\D/g, '').length;
-    const masked = formatPhone(raw);
+    const isDeleting = String(event.inputType).startsWith('delete');
+    const masked = formatPhone(raw, isDeleting);
     if (masked === raw) return;
+    const addedDigits = Math.max(0, masked.replace(/\D/g, '').length - raw.replace(/\D/g, '').length);
     field.value = masked;
     if (document.activeElement === field) {
-      const position = positionAfterDigits(masked, digitsBeforeCaret);
+      const position = positionAfterDigits(masked, digitsBeforeCaret + addedDigits);
       field.setSelectionRange(position, position);
     }
   }
