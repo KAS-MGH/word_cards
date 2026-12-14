@@ -1192,13 +1192,19 @@
     renderTagBars();
     const empty = deckCards().length === 0;
     $('train-empty').hidden = !empty;
-    $('repeat-label').hidden = empty || !repeatMode;
     if (empty) {
+      $('repeat-label').hidden = true;
       hideTrainBlocks();
       return;
     }
     ensureSession();
     pruneQueue();
+    // из повтора убрали все слова, ни на одно не ответив: выключаем повтор и собираем обычную тренировку
+    if (repeatMode && !sessionQueue.length && !stats.total) {
+      resetSession();
+      ensureSession();
+    }
+    $('repeat-label').hidden = !repeatMode;
     const card = sessionQueue.length ? findCard(sessionQueue[0]) : null;
     const done = !card;
     const hasSummary = done && stats.total > 0;
