@@ -1903,10 +1903,16 @@
     return '';
   }
 
+  // Говорит, есть ли в тексте кириллица или другие нелатинские знаки.
+  function hasNonLatin(text) {
+    return /[^\x00-\x7F]/.test(text);
+  }
+
   // Проверяет e-mail: возвращает текст ошибки или пустую строку, если адрес правильный.
   function validateFeedbackEmail(value) {
     const checkText = 'Проверьте e-mail, пример: anna@mail.ru';
     if (value === '') return 'Введите e-mail';
+    if (hasNonLatin(value)) return 'E-mail — только латиницей, например anna@mail.ru';
     if (!value.includes('@')) return 'В e-mail нужен знак @';
     const parts = value.split('@');
     if (parts.length !== 2) return checkText;
@@ -2045,10 +2051,12 @@
     return firstInvalid;
   }
 
-  // Во время набора: если под полем уже есть ошибка — обновляет её или убирает, когда поле стало правильным.
+  // Во время набора: обновляет или убирает ошибку под полем; кириллицу в e-mail показывает сразу.
   function recheckFeedbackField(event) {
     const field = event.target;
-    if (!FEEDBACK_RULES[field.id] || !field.hasAttribute('aria-invalid')) return;
+    if (!FEEDBACK_RULES[field.id]) return;
+    const isWrongLayout = field.id === 'feedback-contact' && hasNonLatin(field.value.trim());
+    if (!isWrongLayout && !field.hasAttribute('aria-invalid')) return;
     const text = getFeedbackError(field);
     if (text === '') {
       hideFieldError(field);
