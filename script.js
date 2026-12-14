@@ -1121,10 +1121,10 @@
   function finishSession(hasSummary) {
     current = null;
     flipped = false;
+    practiceAll = false;   // «Тренировать всё равно» действует только до конца этой тренировки
     if (hasSummary) {
       renderSummary();   // сессия остаётся «пустой» в памяти до нажатия «Новая сессия»
     } else {
-      practiceAll = false;
       sessionQueue = null;
     }
   }
