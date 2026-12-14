@@ -601,9 +601,9 @@
   function deckNameError(name, exceptId) {
     if (!name) return 'Введите название';
     if (name.length > 30) return 'Не больше 30 символов';
-    const lowerName = name.toLowerCase();
+    const normalizedName = normalizeText(name);
     const isDuplicate = data.decks.some(function (deck) {
-      return deck.id !== exceptId && deck.name.trim().toLowerCase() === lowerName;
+      return deck.id !== exceptId && normalizeText(deck.name) === normalizedName;
     });
     return isDuplicate ? 'Такая подборка уже есть' : '';
   }
