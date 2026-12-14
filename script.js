@@ -2086,6 +2086,11 @@
     }
   }
 
+  // Начали новое сообщение: убирает прежнее «Спасибо».
+  function hideFeedbackNote() {
+    $('feedback-note').hidden = true;
+  }
+
   // ---------- окно «Обратная связь» и фото (спецификация 014) ----------
   const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
   let feedbackPhoto = null; // выбранное фото; никуда не отправляется и не сохраняется
@@ -2188,6 +2193,7 @@
   $('feedback-form').addEventListener('submit', sendFeedback);
   $('feedback-phone').addEventListener('input', applyPhoneMask);
   $('feedback-form').addEventListener('input', recheckFeedbackField);
+  $('feedback-form').addEventListener('input', hideFeedbackNote);
   $('feedback-toggle').addEventListener('click', toggleFeedback);
   $('feedback-minimize').addEventListener('click', minimizeFeedback);
   $('feedback-close').addEventListener('click', closeFeedback);
