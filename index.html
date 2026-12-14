@@ -84,7 +84,7 @@
     <button type="button" id="tab-train" class="nav-item flex flex-col items-center justify-center min-w-11 p-2 rounded-lg text-label cursor-pointer hover:bg-inverse-on-surface/10 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 [&.active]:bg-primary [&.active]:text-on-primary [&.active]:font-semibold flex-1 min-h-13 md:flex-none md:w-full md:min-h-11 md:px-0 md:text-label-sm lg:px-2 lg:text-label"><svg class="nav-ico flex-none" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg><span>Тренировка</span></button>
     <button type="button" id="tab-deck" class="nav-item flex flex-col items-center justify-center min-w-11 p-2 rounded-lg text-label cursor-pointer hover:bg-inverse-on-surface/10 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 [&.active]:bg-primary [&.active]:text-on-primary [&.active]:font-semibold flex-1 min-h-13 md:flex-none md:w-full md:min-h-11 md:px-0 md:text-label-sm lg:px-2 lg:text-label"><svg class="nav-ico flex-none" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="13" height="17" rx="2"/><path d="M8 8h5M8 12h5M20 7v13a1 1 0 0 1-1 1H8"/></svg><span>Карточки</span></button>
   </nav>
-  <div class="app flex-1 min-w-0 w-full mx-auto max-w-[520px] [&.wide]:max-w-none min-h-screen p-4 pb-24 bg-surface text-on-surface md:max-w-none md:px-6 md:pb-4 lg:px-8">
+  <div class="app flex-1 min-w-0 w-full mx-auto max-w-[520px] [&.wide]:max-w-none min-h-screen p-4 pb-40 bg-surface text-on-surface md:max-w-none md:px-6 md:pb-24 lg:px-8">
   <header class="site-head">
     <!-- Сюда можно добавить логотип и название, например:
          <img class="site-logo" src="images/logo.png" alt="Логотип"> <span class="site-name">Название</span> -->
@@ -173,26 +173,7 @@
       <div class="map-main min-w-0 max-md:group-[.panel-open]:pb-[52vh]">
         <ul id="deck-list" class="list grid grid-cols-1 items-start gap-4 sm:grid-cols-2 md:group-[.panel-open]:grid-cols-1 lg:grid-cols-3 lg:group-[.panel-open]:grid-cols-2"></ul>
       </div>
-      <aside id="deck-panel" class="deck-panel overflow-y-auto rounded-lg border border-outline bg-surface-container p-4 text-on-surface shadow-level2 wrap-anywhere max-md:fixed max-md:inset-x-2 max-md:bottom-22 max-md:z-9 max-md:max-h-[50vh] max-md:[@media(max-height:500px)]:max-h-[calc(100dvh-96px)] max-md:[@media(max-height:500px)]:flex max-md:[@media(max-height:500px)]:flex-col md:sticky md:top-4 md:max-h-[calc(100vh-32px)]" aria-label="Панель подборки" hidden></aside>
-      <section id="feedback" class="mt-8 p-4 rounded-lg border border-outline-variant bg-surface-container text-on-surface shadow-level1 md:col-span-full" aria-labelledby="feedback-title">
-        <h3 id="feedback-title" class="mb-2 text-title font-semibold text-on-surface">Обратная связь</h3>
-        <form id="feedback-form" class="flex flex-col gap-2" autocomplete="off" novalidate>
-          <label for="feedback-name" class="text-label font-semibold text-on-surface-variant">Имя</label>
-          <input id="feedback-name" class="w-full min-h-11 rounded-sm border border-outline aria-invalid:border-2 aria-invalid:border-error bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong" type="text" maxlength="100" placeholder="Имя Фамилия" required aria-describedby="feedback-name-error">
-          <p id="feedback-name-error" class="m-0 text-label font-semibold text-error break-words" hidden></p>
-          <label for="feedback-contact" class="text-label font-semibold text-on-surface-variant">E-mail</label>
-          <input id="feedback-contact" class="w-full min-h-11 rounded-sm border border-outline aria-invalid:border-2 aria-invalid:border-error bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong" type="email" maxlength="100" required aria-describedby="feedback-contact-error">
-          <p id="feedback-contact-error" class="m-0 text-label font-semibold text-error break-words" hidden></p>
-          <label for="feedback-phone" class="text-label font-semibold text-on-surface-variant">Номер телефона</label>
-          <input id="feedback-phone" class="w-full min-h-11 rounded-sm border border-outline aria-invalid:border-2 aria-invalid:border-error bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong" type="tel" maxlength="20" autocomplete="tel" required aria-describedby="feedback-phone-error">
-          <p id="feedback-phone-error" class="m-0 text-label font-semibold text-error break-words" hidden></p>
-          <label for="feedback-message" class="text-label font-semibold text-on-surface-variant">Сообщение</label>
-          <textarea id="feedback-message" class="w-full min-h-24 rounded-sm border border-outline aria-invalid:border-2 aria-invalid:border-error bg-surface-container-high px-4 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong resize-y" rows="4" maxlength="1000" required aria-describedby="feedback-message-error"></textarea>
-          <p id="feedback-message-error" class="m-0 text-label font-semibold text-error break-words" hidden></p>
-          <button type="submit" class="mt-2 min-h-11 cursor-pointer rounded-sm border px-4 py-2 text-body font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong w-full border-primary bg-primary text-on-primary-button hover:bg-primary/85 hover:shadow-level1 active:bg-primary/70">Отправить</button>
-          <p id="feedback-note" class="m-0 rounded-sm border-2 border-primary bg-primary-container px-4 py-2 font-semibold text-on-primary-container" role="status" hidden>Спасибо, сообщение получено</p>
-        </form>
-      </section>
+      <aside id="deck-panel" class="deck-panel overflow-y-auto rounded-lg border border-outline bg-surface-container p-4 pb-16 text-on-surface shadow-level2 wrap-anywhere max-md:fixed max-md:inset-x-2 max-md:bottom-22 max-md:z-9 max-md:max-h-[50vh] max-md:[@media(max-height:500px)]:max-h-[calc(100dvh-96px)] max-md:[@media(max-height:500px)]:flex max-md:[@media(max-height:500px)]:flex-col md:sticky md:top-4 md:max-h-[calc(100vh-32px)]" aria-label="Панель подборки" hidden></aside>
     </section>
 
     <section id="view-deck" hidden>
@@ -259,6 +240,36 @@
   </footer>
   </div>
   </div>
+  <button type="button" id="feedback-toggle" class="fixed right-4 bottom-22 z-20 flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-primary text-on-primary shadow-level3 hover:bg-primary/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong md:right-6 md:bottom-6" aria-label="Обратная связь" title="Обратная связь" aria-expanded="false" aria-controls="feedback"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16 5a2.1 2.1 0 0 1 3 3L8 19zM14 7l3 3"/></svg></button>
+  <section id="feedback" class="fixed inset-x-2 bottom-38 z-20 flex max-h-[calc(100dvh-160px)] flex-col overflow-hidden rounded-lg border border-outline bg-surface-container text-on-surface shadow-level3 md:right-6 md:bottom-22 md:left-auto md:max-h-[calc(100dvh-96px)] md:w-90" role="dialog" aria-labelledby="feedback-title" hidden>
+      <div class="flex flex-none items-center gap-1 border-b border-outline-variant py-1 pr-1 pl-2">
+        <h2 id="feedback-title" class="min-w-0 flex-1 text-title font-semibold text-on-surface">Обратная связь</h2>
+        <button type="button" id="feedback-minimize" class="min-h-11 min-w-11 flex-none cursor-pointer rounded-sm text-title font-semibold text-on-surface-variant hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong" aria-label="Свернуть" title="Свернуть">_</button>
+        <button type="button" id="feedback-close" class="min-h-11 min-w-11 flex-none cursor-pointer rounded-sm text-title font-semibold text-on-surface-variant hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong" aria-label="Закрыть" title="Закрыть">✕</button>
+      </div>
+        <form id="feedback-form" class="flex min-h-0 flex-col gap-2 overflow-y-auto px-2 pt-1 pb-2" autocomplete="off" novalidate>
+          <label for="feedback-name" class="text-label font-semibold text-on-surface-variant">Имя</label>
+          <input id="feedback-name" class="w-full min-h-11 rounded-sm border border-outline aria-invalid:border-2 aria-invalid:border-error bg-surface-container-high px-2 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong" type="text" maxlength="100" placeholder="Имя Фамилия" required aria-describedby="feedback-name-error">
+          <p id="feedback-name-error" class="m-0 text-label font-semibold text-error break-words" hidden></p>
+          <label for="feedback-contact" class="text-label font-semibold text-on-surface-variant">E-mail</label>
+          <input id="feedback-contact" class="w-full min-h-11 rounded-sm border border-outline aria-invalid:border-2 aria-invalid:border-error bg-surface-container-high px-2 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong" type="email" maxlength="100" required aria-describedby="feedback-contact-error">
+          <p id="feedback-contact-error" class="m-0 text-label font-semibold text-error break-words" hidden></p>
+          <label for="feedback-phone" class="text-label font-semibold text-on-surface-variant">Номер телефона</label>
+          <input id="feedback-phone" class="w-full min-h-11 rounded-sm border border-outline aria-invalid:border-2 aria-invalid:border-error bg-surface-container-high px-2 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong" type="tel" maxlength="20" autocomplete="tel" required aria-describedby="feedback-phone-error">
+          <p id="feedback-phone-error" class="m-0 text-label font-semibold text-error break-words" hidden></p>
+          <label for="feedback-message" class="text-label font-semibold text-on-surface-variant">Сообщение</label>
+          <textarea id="feedback-message" class="w-full min-h-11 shrink-0 rounded-sm border border-outline aria-invalid:border-2 aria-invalid:border-error bg-surface-container-high px-2 py-2 text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong resize-y" rows="3" maxlength="1000" required aria-describedby="feedback-message-error"></textarea>
+          <p id="feedback-message-error" class="m-0 text-label font-semibold text-error break-words" hidden></p>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="relative inline-flex min-h-11 cursor-pointer items-center rounded-sm border border-outline-variant bg-secondary-container px-4 py-2 text-label font-semibold text-on-secondary-container hover:bg-secondary-container/70 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-strong">Прикрепить фото<input id="feedback-photo" class="sr-only" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-describedby="feedback-photo-error"></label>
+            <span id="feedback-photo-name" class="min-w-0 text-label text-on-surface-variant wrap-anywhere" hidden></span>
+            <button type="button" id="feedback-photo-remove" class="min-h-11 cursor-pointer rounded-sm border border-outline px-4 py-2 text-label font-semibold text-on-surface hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong" hidden>Убрать</button>
+          </div>
+          <p id="feedback-photo-error" class="m-0 text-label font-semibold text-error break-words" role="alert" hidden></p>
+          <button type="submit" class="min-h-11 shrink-0 cursor-pointer rounded-sm border px-4 py-2 text-body font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong w-full border-primary bg-primary text-on-primary-button hover:bg-primary/85 hover:shadow-level1 active:bg-primary/70">Отправить</button>
+          <p id="feedback-note" class="m-0 rounded-sm border-2 border-primary bg-primary-container px-4 py-2 font-semibold text-on-primary-container" role="status" hidden>Спасибо, сообщение получено</p>
+        </form>
+  </section>
   <script src="dict.js"></script>
   <script src="script.js"></script>
 </body>

@@ -2057,6 +2057,84 @@
     }
   }
 
+  // ---------- окно «Обратная связь» и фото (спецификация 014) ----------
+  const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+  let feedbackPhoto = null; // выбранное фото; никуда не отправляется и не сохраняется
+
+  // Показывает или прячет окно «Обратная связь», введённое не трогает.
+  function setFeedbackOpen(isOpen) {
+    $('feedback').hidden = !isOpen;
+    $('feedback-toggle').setAttribute('aria-expanded', String(isOpen));
+  }
+
+  // Круглая кнопка: открывает свёрнутое окно и сворачивает открытое.
+  function toggleFeedback() {
+    setFeedbackOpen($('feedback').hidden);
+  }
+
+  // Кнопка «_»: прячет окно, поля и фото остаются.
+  function minimizeFeedback() {
+    setFeedbackOpen(false);
+    $('feedback-toggle').focus();
+  }
+
+  // Кнопка «Х»: очищает форму и прячет окно.
+  function closeFeedback() {
+    clearFeedbackForm();
+    $('feedback-note').hidden = true;
+    minimizeFeedback();
+  }
+
+  // Очищает поля, ошибки под ними и фото.
+  function clearFeedbackForm() {
+    $('feedback-form').reset();
+    Object.keys(FEEDBACK_RULES).forEach(function (id) { hideFieldError($(id)); });
+    removeFeedbackPhoto();
+  }
+
+  // Проверяет файл: возвращает текст ошибки или пустую строку, если это фото jpg или png до 5 МБ.
+  function validateFeedbackPhoto(file) {
+    const isPhotoName = /\.(jpe?g|png)$/i.test(file.name);
+    const isPhotoType = file.type === '' || file.type === 'image/jpeg' || file.type === 'image/png';
+    if (!isPhotoName || !isPhotoType) return 'Только фото jpg или png';
+    if (file.size > MAX_PHOTO_BYTES) return 'Фото не больше 5 МБ';
+    return '';
+  }
+
+  // Показывает имя выбранного фото и кнопку «Убрать» или прячет их.
+  function renderFeedbackPhoto() {
+    const hasPhoto = feedbackPhoto !== null;
+    $('feedback-photo-name').textContent = hasPhoto ? feedbackPhoto.name : '';
+    $('feedback-photo-name').hidden = !hasPhoto;
+    $('feedback-photo-remove').hidden = !hasPhoto;
+  }
+
+  // Показывает под кнопкой ошибку фото; пустой текст прячет её.
+  function showPhotoError(text) {
+    $('feedback-photo-error').textContent = text;
+    $('feedback-photo-error').hidden = text === '';
+  }
+
+  // Убирает прикреплённое фото и его ошибку.
+  function removeFeedbackPhoto() {
+    feedbackPhoto = null;
+    $('feedback-photo').value = '';
+    showPhotoError('');
+    renderFeedbackPhoto();
+  }
+
+  // Принимает выбранный файл: подходящий заменяет прежнее фото, неподходящий даёт ошибку.
+  function pickFeedbackPhoto() {
+    const input = $('feedback-photo');
+    const file = input.files[0];
+    if (!file) return;
+    const errorText = validateFeedbackPhoto(file);
+    if (errorText === '') feedbackPhoto = file;
+    input.value = ''; // чтобы тот же файл можно было выбрать ещё раз
+    showPhotoError(errorText);
+    renderFeedbackPhoto();
+  }
+
   // Принимает форму обратной связи: при ошибках показывает их, иначе — «Спасибо» и очищает поля, никуда не отправляет.
   function sendFeedback(event) {
     event.preventDefault();
@@ -2065,8 +2143,9 @@
       $('feedback-note').hidden = true;
       firstInvalid.focus();
     } else {
-      $('feedback-form').reset();
+      clearFeedbackForm();
       $('feedback-note').hidden = false;
+      $('feedback-note').scrollIntoView({ block: 'nearest' });
     }
   }
 
@@ -2080,6 +2159,14 @@
   $('feedback-form').addEventListener('submit', sendFeedback);
   $('feedback-phone').addEventListener('input', applyPhoneMask);
   $('feedback-form').addEventListener('input', recheckFeedbackField);
+  $('feedback-toggle').addEventListener('click', toggleFeedback);
+  $('feedback-minimize').addEventListener('click', minimizeFeedback);
+  $('feedback-close').addEventListener('click', closeFeedback);
+  $('feedback-photo').addEventListener('change', pickFeedbackPhoto);
+  $('feedback-photo-remove').addEventListener('click', function () {
+    removeFeedbackPhoto();
+    $('feedback-photo').focus();
+  });
   makeSelect($('in-lang'), LANGS, settings.lastLang);
   makeSelect($('in-pos'), POS, '');
   $('in-word').addEventListener('input', refreshAddHelpers);
