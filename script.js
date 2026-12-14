@@ -1653,6 +1653,7 @@
       }
       list.appendChild(createCardItem(card));
     });
+    updateHiddenNote();
   }
 
   // ---------- маркер уровня из 5 частей ----------
@@ -1794,11 +1795,25 @@
     $('in-word').focus();
   }
 
-  // Говорит, что нажать, если новое слово скрыли тема, поиск или оба сразу.
+  let hiddenCardId = null;   // новое слово, о котором сейчас говорит подсказка
+
+  // Запоминает новое слово и показывает подсказку, если его не видно.
   function showHiddenNote(card) {
-    const isOffTag = !inScope(card);
-    const isOffSearch = !matches(card, query.trim().toLowerCase());
-    if (!isOffTag && !isOffSearch) return;
+    hiddenCardId = card.id;
+    updateHiddenNote();
+  }
+
+  // Говорит, что нажать, если новое слово скрыли тема, поиск или оба сразу; когда слово видно — убирает подсказку.
+  function updateHiddenNote() {
+    const card = findCard(hiddenCardId);
+    const isHere = Boolean(card) && card.deck === activeDeck().id;
+    const isOffTag = isHere && !inScope(card);
+    const isOffSearch = isHere && !matches(card, query.trim().toLowerCase());
+    if (!isOffTag && !isOffSearch) {
+      hiddenCardId = null;
+      $('form-note').hidden = true;
+      return;
+    }
     let message = 'Добавлено, но скрыто поиском — нажмите «Сбросить», чтобы увидеть';
     if (isOffTag && isOffSearch) {
       message = 'Добавлено вне выбранной темы и поиска — нажмите «Все» и «Сбросить», чтобы увидеть';
