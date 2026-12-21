@@ -1,1 +1,36 @@
-/* Стили заготовки Vite убраны: оформление — классами Tailwind. */
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-primary: #9C74E3;
+  --color-primary-strong: #6A43B5;
+  --color-secondary-container: #DDD6EC;
+  --color-on-secondary-container: #2A2438;
+  --color-surface: #EFEBF7;
+  --color-surface-container: #F8F6FC;
+  --color-on-surface: #2A2438;
+  --color-on-surface-variant: #4A4260;
+  --color-outline: #7A7290;
+  --color-outline-variant: #CFC7E0;
+
+  --font-sans: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+
+  --text-*: initial;
+  --text-headline: 24px;
+  --text-headline--line-height: 32px;
+  --text-title: 20px;
+  --text-title--line-height: 28px;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-label: 14px;
+  --text-label--line-height: 20px;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+
+  --radius-*: initial;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+
+  --shadow-*: initial;
+  --shadow-level1: 0 1px 3px rgb(106 67 181 / 0.14), 0 1px 2px rgb(106 67 181 / 0.10);
+}
