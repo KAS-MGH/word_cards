@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import NavMenu from './components/NavMenu.jsx'
+import AboutBlock from './components/AboutBlock.jsx'
 import DecksView from './components/DecksView.jsx'
 import TrainView from './components/TrainView.jsx'
 import CardsView from './components/CardsView.jsx'
@@ -130,6 +131,7 @@ function App() {
             onSelectTag={selectTag}
           />
         )}
+        <AboutBlock />
       </main>
     </div>
   )
