@@ -5,6 +5,7 @@ import TrainView from './components/TrainView.jsx'
 import CardsView from './components/CardsView.jsx'
 import { findActiveDeck, makeDeckId } from './lib/decks.js'
 import { createCardRecord } from './lib/words.js'
+import { applyAnswer } from './lib/leitner.js'
 import { loadData, loadSettings, saveData, saveSettings } from './lib/storage.js'
 
 const TITLES = { decks: 'Подборки', train: 'Тренировка', cards: 'Карточки' }
@@ -72,6 +73,19 @@ function App() {
     setData({ ...data, cards: data.cards.filter((card) => card.id !== id) })
   }
 
+  // Записывает ответ «Знаю» / «Не знаю»: новый уровень, дата, счётчики, история.
+  function answerCard(id, known, wasFailed, repeat) {
+    setData({
+      ...data,
+      cards: data.cards.map((card) => (card.id === id ? applyAnswer(card, known, wasFailed, repeat) : card)),
+    })
+  }
+
+  // Меняет направление карточки тренировки.
+  function toggleReverse() {
+    setSettings({ ...settings, reverse: !settings.reverse })
+  }
+
   // Выбирает тег-фильтр (null — «Все»).
   function selectTag(tag) {
     setSettings({ ...settings, activeTag: tag })
@@ -93,7 +107,18 @@ function App() {
             onDelete={deleteDeck}
           />
         )}
-        {settings.tab === 'train' && <TrainView />}
+        {settings.tab === 'train' && (
+          <TrainView
+            key={`${activeDeck.id}|${settings.activeTag}`}
+            cards={deckCards}
+            deck={activeDeck}
+            activeTag={settings.activeTag}
+            reverse={settings.reverse}
+            onAnswer={answerCard}
+            onToggleReverse={toggleReverse}
+            onSelectTag={selectTag}
+          />
+        )}
         {settings.tab === 'cards' && (
           <CardsView
             cards={deckCards}
