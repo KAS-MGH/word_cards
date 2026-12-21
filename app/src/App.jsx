@@ -35,6 +35,17 @@ const WORDS = [
     note: 'өзен — өзендер',
     topic: 'табиғат',
   },
+  {
+    id: 4,
+    word: 'day',
+    language: 'English',
+    transcription: 'US /deɪ/',
+    partOfSpeech: 'существительное',
+    translation: 'день',
+    example: 'Today is a good day',
+    note: 'day, days',
+    topic: 'time',
+  },
 ]
 
 // Страница: заголовок и список карточек.
