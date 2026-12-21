@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import WordCards from './components/wordcards.jsx'
 
 // Примеры слов для списка карточек.
@@ -50,25 +51,37 @@ const WORDS = [
 
 // Страница: заголовок и список карточек.
 function App() {
+  // Показан ли список карточек сейчас.
+  const [isVisible, setIsVisible] = useState(true)
+
   return (
     <main className="mx-auto flex w-full max-w-180 flex-col gap-4 p-4">
       <h1 className="text-headline font-bold wrap-anywhere">
         Word cards на React
       </h1>
 
-      {WORDS.map((card) => (
-        <WordCards
-          key={card.id}
-          word={card.word}
-          language={card.language}
-          transcription={card.transcription}
-          partOfSpeech={card.partOfSpeech}
-          translation={card.translation}
-          example={card.example}
-          note={card.note}
-          topic={card.topic}
-        />
-      ))}
+      <button
+        type="button"
+        onClick={() => setIsVisible(!isVisible)}
+        className="min-h-11 rounded-lg bg-secondary-container px-4 text-on-secondary-container font-bold"
+      >
+        {isVisible ? 'Скрыть карточки' : 'Показать карточки'}
+      </button>
+
+      {isVisible &&
+        WORDS.map((card) => (
+          <WordCards
+            key={card.id}
+            word={card.word}
+            language={card.language}
+            transcription={card.transcription}
+            partOfSpeech={card.partOfSpeech}
+            translation={card.translation}
+            example={card.example}
+            note={card.note}
+            topic={card.topic}
+          />
+        ))}
     </main>
   )
 }
