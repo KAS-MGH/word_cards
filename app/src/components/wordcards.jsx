@@ -14,6 +14,7 @@ function WordCards({
   example,
   note,
   topic,
+  onDelete,
 }) {
   // Произносит слово голосом браузера.
   function speakWord() {
@@ -37,6 +38,13 @@ function WordCards({
           className="ml-auto min-h-11 cursor-pointer rounded-sm border border-outline-variant bg-secondary-container px-4 py-2 text-body font-semibold text-on-secondary-container hover:bg-secondary-container/70 hover:shadow-level1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"
         >
           🔊 Слушать
+        </button>
+        <button
+          type="button"
+          onClick={onDelete}
+          className="min-h-11 cursor-pointer rounded-sm border border-outline bg-surface px-4 py-2 text-body font-semibold text-on-surface hover:bg-secondary-container hover:shadow-level1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-strong"
+        >
+          Удалить
         </button>
       </div>
 

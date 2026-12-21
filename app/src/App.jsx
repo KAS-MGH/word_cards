@@ -53,7 +53,7 @@ const WORDS = [
 // Страница: заголовок и список карточек.
 function App() {
   // Показан ли список карточек сейчас.
-  const [isVisible, setIsVisible] = useState(true)
+  const [isVisible, setIsVisible] = useState(false)
   // Список карточек: единственный источник данных.
   const [cards, setCards] = useState(WORDS)
 
@@ -61,6 +61,11 @@ function App() {
   function addCard(newCard) {
     const nextId = cards.reduce((max, card) => Math.max(max, card.id), 0) + 1
     setCards([...cards, { ...newCard, id: nextId }])
+  }
+
+  // Удаляет карточку по id: оставляет в новом массиве все остальные.
+  function deleteCard(id) {
+    setCards(cards.filter((card) => card.id !== id))
   }
 
   return (
@@ -93,6 +98,7 @@ function App() {
             example={card.example}
             note={card.note}
             topic={card.topic}
+            onDelete={() => deleteCard(card.id)}
           />
         ))}
     </main>
