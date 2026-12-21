@@ -3,7 +3,7 @@ import { today } from './storage.js'
 export const MAX_DECK_NAME = 30
 
 // Приводит текст к виду для сравнения: без лишних пробелов и в нижнем регистре.
-function normalizeText(text) {
+export function normalizeText(text) {
   return String(text || '').replace(/\s+/g, ' ').trim().toLowerCase()
 }
 

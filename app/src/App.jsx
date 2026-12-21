@@ -4,6 +4,7 @@ import DecksView from './components/DecksView.jsx'
 import TrainView from './components/TrainView.jsx'
 import CardsView from './components/CardsView.jsx'
 import { findActiveDeck, makeDeckId } from './lib/decks.js'
+import { createCardRecord } from './lib/words.js'
 import { loadData, loadSettings, saveData, saveSettings } from './lib/storage.js'
 
 const TITLES = { decks: 'Подборки', train: 'Тренировка', cards: 'Карточки' }
@@ -50,6 +51,32 @@ function App() {
     if (activeDeck.id === id) setSettings({ ...settings, activeDeck: decks[0].id })
   }
 
+  const deckCards = data.cards.filter((card) => card.deck === activeDeck.id)
+
+  // Добавляет слово в активную подборку, запоминает язык; возвращает id новой карточки.
+  function addCard(fields) {
+    const card = createCardRecord(fields, activeDeck.id, data.step)
+    setData({ ...data, cards: [...data.cards, card] })
+    setSettings({ ...settings, lastLang: fields.lang })
+    return card.id
+  }
+
+  // Меняет поля слова; уровень и история остаются.
+  function updateCard(id, fields) {
+    const changed = { ...fields, accent: fields.transcription ? fields.accent : '' }
+    setData({ ...data, cards: data.cards.map((card) => (card.id === id ? { ...card, ...changed } : card)) })
+  }
+
+  // Удаляет слово.
+  function deleteCard(id) {
+    setData({ ...data, cards: data.cards.filter((card) => card.id !== id) })
+  }
+
+  // Выбирает тег-фильтр (null — «Все»).
+  function selectTag(tag) {
+    setSettings({ ...settings, activeTag: tag })
+  }
+
   return (
     <div className="flex min-h-screen flex-col-reverse bg-surface font-sans text-body text-on-surface md:flex-row">
       <NavMenu activeTab={settings.tab} onChange={changeTab} />
@@ -67,7 +94,17 @@ function App() {
           />
         )}
         {settings.tab === 'train' && <TrainView />}
-        {settings.tab === 'cards' && <CardsView cardCount={data.cards.length} />}
+        {settings.tab === 'cards' && (
+          <CardsView
+            cards={deckCards}
+            activeTag={settings.activeTag}
+            lastLang={settings.lastLang}
+            onAdd={addCard}
+            onUpdate={updateCard}
+            onDelete={deleteCard}
+            onSelectTag={selectTag}
+          />
+        )}
       </main>
     </div>
   )
