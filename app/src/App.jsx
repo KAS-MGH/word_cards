@@ -1,107 +1,37 @@
-import { useState } from 'react'
-import WordCards from './components/wordcards.jsx'
-import CardForm from './components/CardForm.jsx'
+import { useEffect, useState } from 'react'
+import NavMenu from './components/NavMenu.jsx'
+import DecksView from './components/DecksView.jsx'
+import TrainView from './components/TrainView.jsx'
+import CardsView from './components/CardsView.jsx'
+import { loadData, loadSettings, saveData, saveSettings } from './lib/storage.js'
 
-// Примеры слов для списка карточек.
-const WORDS = [
-  {
-    id: 1,
-    word: 'do',
-    language: 'English',
-    transcription: 'US /duː/',
-    partOfSpeech: 'глагол',
-    translation: 'делать',
-    example: 'do it yourself',
-    note: 'do, does',
-    topic: 'action',
-  },
-  {
-    id: 2,
-    word: 'book',
-    language: 'English',
-    transcription: 'US /bʊk/',
-    partOfSpeech: 'существительное',
-    translation: 'книга',
-    example: 'read a book',
-    note: 'book, books',
-    topic: 'study',
-  },
-  {
-    id: 3,
-    word: 'өзен',
-    language: 'Қазақша',
-    transcription: '/ɵˈzen/',
-    partOfSpeech: 'существительное',
-    translation: 'река',
-    example: 'Үлкен өзен ағып жатыр.',
-    note: 'өзен — өзендер',
-    topic: 'табиғат',
-  },
-  {
-    id: 4,
-    word: 'day',
-    language: 'English',
-    transcription: 'US /deɪ/',
-    partOfSpeech: 'существительное',
-    translation: 'день',
-    example: 'Today is a good day',
-    note: 'day, days',
-    topic: 'time',
-  },
-]
+const TITLES = { decks: 'Подборки', train: 'Тренировка', cards: 'Карточки' }
 
-// Страница: заголовок и список карточек.
+// Страница: данные из localStorage, меню и выбранный раздел.
 function App() {
-  // Показан ли список карточек сейчас.
-  const [isVisible, setIsVisible] = useState(false)
-  // Список карточек: единственный источник данных.
-  const [cards, setCards] = useState(WORDS)
+  // Карточки и подборки: единственный источник данных.
+  const [data] = useState(loadData)
+  // Настройки и выбранный раздел (запоминаются после перезагрузки).
+  const [settings, setSettings] = useState(loadSettings)
 
-  // Добавляет новую карточку в конец списка (новый массив, id — следующий).
-  function addCard(newCard) {
-    const nextId = cards.reduce((max, card) => Math.max(max, card.id), 0) + 1
-    setCards([...cards, { ...newCard, id: nextId }])
-  }
+  useEffect(() => saveData(data), [data])
+  useEffect(() => saveSettings(settings), [settings])
 
-  // Удаляет карточку по id: оставляет в новом массиве все остальные.
-  function deleteCard(id) {
-    setCards(cards.filter((card) => card.id !== id))
+  // Открывает раздел и запоминает его.
+  function changeTab(tab) {
+    setSettings({ ...settings, tab })
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-180 flex-col gap-4 p-4">
-      <h1 className="text-headline font-bold wrap-anywhere">
-        Word cards на React
-      </h1>
-
-      <button
-        type="button"
-        onClick={() => setIsVisible(!isVisible)}
-        className="min-h-11 rounded-lg bg-secondary-container px-4 text-on-secondary-container font-bold"
-      >
-        {isVisible ? 'Скрыть карточки' : 'Показать карточки'}
-      </button>
-
-      <CardForm onAdd={addCard} />
-
-      <p className="text-body font-bold">Всего: {cards.length} карточек</p>
-
-      {isVisible &&
-        cards.map((card) => (
-          <WordCards
-            key={card.id}
-            word={card.word}
-            language={card.language}
-            transcription={card.transcription}
-            partOfSpeech={card.partOfSpeech}
-            translation={card.translation}
-            example={card.example}
-            note={card.note}
-            topic={card.topic}
-            onDelete={() => deleteCard(card.id)}
-          />
-        ))}
-    </main>
+    <div className="flex min-h-screen flex-col-reverse bg-surface font-sans text-body text-on-surface md:flex-row">
+      <NavMenu activeTab={settings.tab} onChange={changeTab} />
+      <main className="mx-auto w-full min-w-0 max-w-180 flex-1 p-4 pb-24 md:pb-4">
+        <h1 className="mb-4 text-headline font-bold wrap-anywhere">{TITLES[settings.tab]}</h1>
+        {settings.tab === 'decks' && <DecksView deckCount={data.decks.length} />}
+        {settings.tab === 'train' && <TrainView />}
+        {settings.tab === 'cards' && <CardsView cardCount={data.cards.length} />}
+      </main>
+    </div>
   )
 }
 
