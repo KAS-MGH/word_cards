@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import WordCards from './components/wordcards.jsx'
+import CardForm from './components/CardForm.jsx'
 
 // Примеры слов для списка карточек.
 const WORDS = [
@@ -53,6 +54,14 @@ const WORDS = [
 function App() {
   // Показан ли список карточек сейчас.
   const [isVisible, setIsVisible] = useState(true)
+  // Список карточек: единственный источник данных.
+  const [cards, setCards] = useState(WORDS)
+
+  // Добавляет новую карточку в конец списка (новый массив, id — следующий).
+  function addCard(newCard) {
+    const nextId = cards.reduce((max, card) => Math.max(max, card.id), 0) + 1
+    setCards([...cards, { ...newCard, id: nextId }])
+  }
 
   return (
     <main className="mx-auto flex w-full max-w-180 flex-col gap-4 p-4">
@@ -68,8 +77,12 @@ function App() {
         {isVisible ? 'Скрыть карточки' : 'Показать карточки'}
       </button>
 
+      <CardForm onAdd={addCard} />
+
+      <p className="text-body font-bold">Всего: {cards.length} карточек</p>
+
       {isVisible &&
-        WORDS.map((card) => (
+        cards.map((card) => (
           <WordCards
             key={card.id}
             word={card.word}
