@@ -32,8 +32,8 @@ function DecksView({ decks, cards, activeDeckId, onSelect, onCreate, onRename, o
     <section aria-label="Подборки" className="flex flex-col gap-4">
       <Button
         type="button"
+        size="xl"
         onClick={() => setDialog({ type: 'create', deck: null })}
-        className="h-auto min-h-11 bg-primary-strong text-label text-surface-container hover:bg-primary-strong/90"
       >
         Новая подборка
       </Button>
