@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button'
+import NavIcon from './NavIcon.jsx'
 
 const ITEMS = [
   { id: 'decks', label: 'Подборка слов' },
@@ -19,13 +20,14 @@ function NavMenu({ activeTab, onChange }) {
           type="button"
           onClick={() => onChange(item.id)}
           aria-current={activeTab === item.id ? 'page' : undefined}
-          className={`h-auto min-h-11 flex-1 px-2 py-2 text-label whitespace-normal md:flex-none ${
+          className={`h-auto min-h-13 flex-1 flex-col gap-1 px-1 py-2 text-label whitespace-normal md:flex-none ${
             activeTab === item.id
               ? 'bg-primary-strong font-semibold text-surface-container hover:bg-primary-strong'
               : 'bg-secondary-container text-on-secondary-container hover:bg-outline-variant'
           }`}
         >
-          {item.label}
+          <NavIcon name={item.id} />
+          <span>{item.label}</span>
         </Button>
       ))}
     </nav>

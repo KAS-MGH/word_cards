@@ -104,7 +104,12 @@ function App() {
   return (
     <div className="flex min-h-screen flex-col-reverse bg-surface font-sans text-body text-on-surface md:flex-row">
       <NavMenu activeTab={settings.tab} onChange={changeTab} />
-      <main className="mx-auto w-full min-w-0 max-w-180 flex-1 p-4 pb-24 md:pb-4">
+      {/* Тренировка по центру и не шире 720px; подборки и слова — на всю ширину рядом с меню. */}
+      <main
+        className={`mx-auto w-full min-w-0 flex-1 p-4 pb-28 md:px-6 md:pb-4 lg:px-8 ${
+          settings.tab === 'train' ? 'max-w-180' : ''
+        }`}
+      >
         <h1 className="mb-4 text-headline font-bold wrap-anywhere">{TITLES[settings.tab]}</h1>
         {settings.tab === 'decks' && (
           <DecksView

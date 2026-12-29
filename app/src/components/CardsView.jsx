@@ -95,7 +95,7 @@ function CardsView({ cards, activeTag, lastLang, onAdd, onUpdate, onDelete, onSe
       {tags.length > 0 && <TagBar tags={tags} activeTag={currentTag} onSelect={onSelectTag} />}
       {cards.length === 0 && <p className="py-6 text-center text-body">Добавьте первую карточку</p>}
       {cards.length > 0 && shown.length === 0 && <p className="py-6 text-center text-body">Ничего не найдено</p>}
-      <ul className="grid grid-cols-1 items-start gap-4">
+      <ul className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:grid-cols-[repeat(auto-fill,minmax(340px,1fr))]">
         {shown.map((card) => (
           <li key={card.id}>
             <WordCard

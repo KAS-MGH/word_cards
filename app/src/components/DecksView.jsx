@@ -41,7 +41,7 @@ function DecksView({ decks, cards, activeDeckId, onSelect, onCreate, onRename, o
       >
         Новая подборка
       </Button>
-      <ul className="flex flex-col gap-4">
+      <ul className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
         {decks.map((deck) => (
           <li key={deck.id}>
             <DeckCard
