@@ -5,7 +5,7 @@ import TrainCard from './TrainCard.jsx'
 import MiniMap from './MiniMap.jsx'
 import Legend from './Legend.jsx'
 import TrainSummary from './TrainSummary.jsx'
-import { answerSession, buildQueue, newSession } from '@/lib/leitner.js'
+import { answerSession, buildQueue, newSession, syncSession } from '@/lib/leitner.js'
 import { allTags } from '@/lib/words.js'
 
 // Раздел «Тренировка»: очередь сессии, карточка, ответы «Знаю» / «Не знаю», направление.
@@ -15,41 +15,50 @@ function TrainView({ cards, deck, activeTag, reverse, onAnswer, onToggleReverse,
   const currentTag = activeTag !== null && tags.includes(activeTag) ? activeTag : null
   // Сессия: очередь id, «сложные» слова, счётчики итога; собирается при открытии раздела и после F5 — заново.
   const [session, setSession] = useState(() => newSession(buildQueue(cards, currentTag, false)))
-  // Показана ли обратная сторона карточки.
-  const [flipped, setFlipped] = useState(false)
+  // Id карточки, у которой показана обратная сторона (null — лицом).
+  const [flippedId, setFlippedId] = useState(null)
+  // Слова подборки, которые сессия уже учла.
+  const [knownIds, setKnownIds] = useState(() => cards.map((item) => item.id))
+
+  // Слова добавили или удалили в другой вкладке — подгоняем очередь.
+  if (knownIds.length !== cards.length || cards.some((item) => !knownIds.includes(item.id))) {
+    setKnownIds(cards.map((item) => item.id))
+    setSession(syncSession(session, knownIds, cards, currentTag))
+  }
 
   const { queue, failed, repeat, stats } = session
   const card = queue.length > 0 ? cards.find((item) => item.id === queue[0]) : null
   const hardCards = failed.map((id) => cards.find((item) => item.id === id)).filter(Boolean)
+  const flipped = Boolean(card) && card.id === flippedId
 
   // Переворачивает карточку.
   function flip() {
-    setFlipped(!flipped)
+    setFlippedId(flipped ? null : card.id)
   }
 
   // Принимает ответ: меняет слово (в повторе — только историю) и двигает очередь.
   function answer(known) {
     onAnswer(card.id, known, failed.includes(card.id), repeat)
     setSession(answerSession(session, known))
-    setFlipped(false)
+    setFlippedId(null)
   }
 
   // Начинает новую сессию: по словам на сегодня или по всем («Тренировать всё равно»).
   function startNew(practiceAll) {
     setSession(newSession(buildQueue(cards, currentTag, practiceAll)))
-    setFlipped(false)
+    setFlippedId(null)
   }
 
   // Начинает повтор только сложных слов прошлой сессии.
   function startRepeat() {
     setSession(newSession(hardCards.map((item) => item.id), true))
-    setFlipped(false)
+    setFlippedId(null)
   }
 
   // Меняет направление карточки; текущая карточка снова лицом.
   function toggleDirection() {
     onToggleReverse()
-    setFlipped(false)
+    setFlippedId(null)
   }
 
   return (

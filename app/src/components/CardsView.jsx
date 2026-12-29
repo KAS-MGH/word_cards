@@ -33,6 +33,10 @@ function CardsView({ cards, activeTag, lastLang, onAdd, onUpdate, onDelete, onSe
   const shown = cards.filter((card) => matchesTag(card, currentTag) && matchesQuery(card, query))
   const note = hiddenNote(cards.find((card) => card.id === addedId), currentTag, query)
 
+  // Слово из окна в нынешнем виде; если его удалили в другой вкладке, окно не показываем.
+  const dialogCard = dialog && dialog.card ? cards.find((card) => card.id === dialog.card.id) : null
+  const isGone = Boolean(dialog && dialog.card) && !dialogCard
+
   // Закрывает открытое окно.
   function closeDialog() {
     setDialog(null)
@@ -102,17 +106,17 @@ function CardsView({ cards, activeTag, lastLang, onAdd, onUpdate, onDelete, onSe
           </li>
         ))}
       </ul>
-      {dialog && dialog.type !== 'delete' && (
+      {dialog && !isGone && dialog.type !== 'delete' && (
         <WordDialog
-          card={dialog.card}
+          card={dialogCard}
           deckCards={cards}
           defaultLang={lastLang}
           onSave={handleSave}
           onClose={closeDialog}
         />
       )}
-      {dialog && dialog.type === 'delete' && (
-        <WordDeleteDialog card={dialog.card} onConfirm={handleDelete} onClose={closeDialog} />
+      {dialog && !isGone && dialog.type === 'delete' && (
+        <WordDeleteDialog card={dialogCard} onConfirm={handleDelete} onClose={closeDialog} />
       )}
     </section>
   )

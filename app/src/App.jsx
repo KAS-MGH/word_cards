@@ -7,7 +7,7 @@ import CardsView from './components/CardsView.jsx'
 import { findActiveDeck, makeDeckId } from './lib/decks.js'
 import { createCardRecord } from './lib/words.js'
 import { applyAnswer } from './lib/leitner.js'
-import { loadData, loadSettings, saveData, saveSettings } from './lib/storage.js'
+import { KEY, loadData, loadSettings, saveData, saveSettings } from './lib/storage.js'
 
 const TITLES = { decks: 'Подборки', train: 'Тренировка', cards: 'Карточки' }
 
@@ -20,6 +20,15 @@ function App() {
 
   useEffect(() => saveData(data), [data])
   useEffect(() => saveSettings(settings), [settings])
+
+  // Данные изменили в другой вкладке: берём свежие, чтобы не затереть их при сохранении.
+  useEffect(() => {
+    function reloadData(e) {
+      if (e.key === KEY || e.key === null) setData(loadData())
+    }
+    window.addEventListener('storage', reloadData)
+    return () => window.removeEventListener('storage', reloadData)
+  }, [])
 
   // Открывает раздел и запоминает его.
   function changeTab(tab) {

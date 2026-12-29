@@ -10,6 +10,10 @@ function DecksView({ decks, cards, activeDeckId, onSelect, onCreate, onRename, o
   // Какое окно открыто: { type: 'create' | 'rename' | 'delete', deck }.
   const [dialog, setDialog] = useState(null)
 
+  // Подборка из окна в нынешнем виде; если её удалили в другой вкладке, окно не показываем.
+  const dialogDeck = dialog && dialog.deck ? decks.find((deck) => deck.id === dialog.deck.id) : null
+  const isGone = Boolean(dialog && dialog.deck) && !dialogDeck
+
   // Закрывает открытое окно.
   function closeDialog() {
     setDialog(null)
@@ -52,13 +56,13 @@ function DecksView({ decks, cards, activeDeckId, onSelect, onCreate, onRename, o
           </li>
         ))}
       </ul>
-      {dialog && dialog.type !== 'delete' && (
-        <DeckDialog deck={dialog.deck} decks={decks} onSave={handleSave} onClose={closeDialog} />
+      {dialog && !isGone && dialog.type !== 'delete' && (
+        <DeckDialog deck={dialogDeck} decks={decks} onSave={handleSave} onClose={closeDialog} />
       )}
-      {dialog && dialog.type === 'delete' && (
+      {dialog && !isGone && dialog.type === 'delete' && (
         <DeckDeleteDialog
-          deck={dialog.deck}
-          cardCount={countProgress(cards, dialog.deck.id).total}
+          deck={dialogDeck}
+          cardCount={countProgress(cards, dialogDeck.id).total}
           onConfirm={handleDelete}
           onClose={closeDialog}
         />

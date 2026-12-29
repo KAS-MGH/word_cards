@@ -58,6 +58,22 @@ export function newSession(queue, repeat = false) {
   return { queue, failed: [], repeat, stats: { total: queue.length, known: 0, unknown: 0, first: {}, firstOk: 0 } }
 }
 
+// Подгоняет сессию под новый набор слов (их изменили в другой вкладке).
+// knownIds — слова, которые были до изменения.
+export function syncSession(session, knownIds, cards, activeTag) {
+  const added = cards.filter((card) => !knownIds.includes(card.id))
+  // Очередь уже пуста, а слова появились — начинаем новую сессию.
+  if (session.queue.length === 0 && added.length > 0) return newSession(buildQueue(cards, activeTag, false))
+  const queue = session.queue.filter((id) => cards.some((card) => card.id === id))
+  // Удалённые слова без ответа больше не входят в итог.
+  const dropped = session.queue.filter((id) => !queue.includes(id) && !(id in session.stats.first)).length
+  const appended = session.repeat
+    ? []
+    : added.filter((card) => matchesTag(card, activeTag)).map((card) => card.id)
+  const total = session.stats.total - dropped + appended.length
+  return { ...session, queue: [...queue, ...appended], stats: { ...session.stats, total } }
+}
+
 // Возвращает новую сессию после ответа на первую карточку очереди.
 export function answerSession(session, known) {
   const id = session.queue[0]
