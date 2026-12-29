@@ -106,7 +106,7 @@ function App() {
       <NavMenu activeTab={settings.tab} onChange={changeTab} />
       {/* Тренировка по центру и не шире 720px; подборки и слова — на всю ширину рядом с меню. */}
       <main
-        className={`mx-auto w-full min-w-0 flex-1 p-4 pb-28 md:px-6 md:pb-4 lg:px-8 ${
+        className={`mx-auto w-full min-w-0 flex-1 p-4 pb-24 md:px-6 md:pb-4 lg:px-8 ${
           settings.tab === 'train' ? 'max-w-180' : ''
         }`}
       >
