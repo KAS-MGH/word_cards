@@ -4,7 +4,8 @@ import AboutBlock from './components/AboutBlock.jsx'
 import DecksView from './components/DecksView.jsx'
 import TrainView from './components/TrainView.jsx'
 import CardsView from './components/CardsView.jsx'
-import { findActiveDeck, makeDeckId } from './lib/decks.js'
+import SelectedDeck from './components/SelectedDeck.jsx'
+import { countProgress, findActiveDeck, makeDeckId } from './lib/decks.js'
 import { createCardRecord } from './lib/words.js'
 import { applyAnswer } from './lib/leitner.js'
 import { KEY, loadData, loadSettings, saveData, saveSettings } from './lib/storage.js'
@@ -111,6 +112,9 @@ function App() {
         }`}
       >
         <h1 className="mb-4 text-headline font-bold wrap-anywhere">{TITLES[settings.tab]}</h1>
+        {settings.tab !== 'decks' && (
+          <SelectedDeck deck={activeDeck} counts={countProgress(data.cards, activeDeck.id)} />
+        )}
         {settings.tab === 'decks' && (
           <DecksView
             decks={data.decks}

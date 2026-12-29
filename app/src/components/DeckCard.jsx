@@ -2,6 +2,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import DeckProgress from './DeckProgress.jsx'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { plural } from '@/lib/decks.js'
 
 const SMALL_BUTTON = 'h-auto min-h-11 flex-1 border-outline bg-surface-container px-3 text-label text-on-surface hover:bg-secondary-container'
 
@@ -13,8 +14,11 @@ function DeckCard({ deck, counts, isActive, canDelete, onSelect, onRename, onDel
         <CardTitle className="flex flex-wrap items-center gap-2 text-title wrap-anywhere">
           {deck.name}
           {isActive && (
-            <Badge className="bg-primary-strong text-surface-container">Активная</Badge>
+            <Badge className="bg-primary-strong text-surface-container text-label-sm">Активная</Badge>
           )}
+          <Badge className="bg-secondary-container text-on-secondary-container text-label-sm">
+            {counts.total} {plural(counts.total, 'карточка', 'карточки', 'карточек')}
+          </Badge>
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
