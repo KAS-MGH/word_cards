@@ -19,6 +19,10 @@ function App() {
   // Настройки и выбранный раздел (запоминаются после перезагрузки).
   const [settings, setSettings] = useState(loadSettings)
 
+  // Панель подборки и просьба открыть окно добавления — только в памяти, после F5 закрыты.
+  const [isPanelOpen, setPanelOpen] = useState(false)
+  const [startAdding, setStartAdding] = useState(false)
+
   useEffect(() => saveData(data), [data])
   useEffect(() => saveSettings(settings), [settings])
 
@@ -33,14 +37,22 @@ function App() {
 
   // Открывает раздел и запоминает его.
   function changeTab(tab) {
+    setStartAdding(false)
     setSettings({ ...settings, tab })
   }
 
   const activeDeck = findActiveDeck(data.decks, settings.activeDeck)
 
-  // Выбирает активную подборку.
-  function selectDeck(id) {
-    setSettings({ ...settings, activeDeck: id })
+  // Выбирает подборку и открывает её панель; в другой подборке тег-фильтр сбрасывается.
+  function openPanel(id) {
+    if (id !== activeDeck.id) setSettings({ ...settings, activeDeck: id, activeTag: null })
+    setPanelOpen(true)
+  }
+
+  // Из панели: открывает «Карточки» с окном добавления слова.
+  function addWordFromPanel() {
+    changeTab('cards')
+    setStartAdding(true)
   }
 
   // Добавляет подборку с новым id и делает её активной.
@@ -60,6 +72,7 @@ function App() {
     if (data.decks.length < 2) return
     const decks = data.decks.filter((deck) => deck.id !== id)
     setData({ ...data, decks, cards: data.cards.filter((card) => card.deck !== id) })
+    setPanelOpen(false)
     if (activeDeck.id === id) setSettings({ ...settings, activeDeck: decks[0].id })
   }
 
@@ -109,7 +122,7 @@ function App() {
       <main
         className={`mx-auto w-full min-w-0 flex-1 p-4 pb-24 md:px-6 md:pb-4 lg:px-8 ${
           settings.tab === 'train' ? 'max-w-180' : ''
-        }`}
+        } ${settings.tab === 'decks' && isPanelOpen ? 'max-md:pb-[calc(50vh+112px)]' : ''}`}
       >
         <h1 className="mb-4 text-headline font-bold wrap-anywhere">{TITLES[settings.tab]}</h1>
         {settings.tab !== 'decks' && (
@@ -120,7 +133,11 @@ function App() {
             decks={data.decks}
             cards={data.cards}
             activeDeckId={activeDeck.id}
-            onSelect={selectDeck}
+            isPanelOpen={isPanelOpen}
+            onOpenPanel={openPanel}
+            onClosePanel={() => setPanelOpen(false)}
+            onAddWord={addWordFromPanel}
+            onStartTrain={() => changeTab('train')}
             onCreate={createDeck}
             onRename={renameDeck}
             onDelete={deleteDeck}
@@ -143,6 +160,7 @@ function App() {
             cards={deckCards}
             activeTag={settings.activeTag}
             lastLang={settings.lastLang}
+            startAdding={startAdding}
             onAdd={addCard}
             onUpdate={updateCard}
             onDelete={deleteCard}

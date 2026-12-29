@@ -1,18 +1,32 @@
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import DeckProgress from './DeckProgress.jsx'
 import LevelMarker from './LevelMarker.jsx'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { plural } from '@/lib/decks.js'
 
-const SMALL_BUTTON = 'h-auto min-h-11 flex-1 border-outline bg-surface-container px-3 text-label text-on-surface hover:bg-secondary-container'
-
-// Карточка подборки: название, прогресс, маркеры слов и кнопки действий.
-function DeckCard({ deck, cards, counts, isActive, canDelete, onSelect, onRename, onDelete }) {
+// Карточка подборки: название, прогресс, маркеры слов. Нажатие выбирает подборку и открывает панель.
+function DeckCard({ deck, cards, counts, isActive, onOpen }) {
   const isDone = counts.total > 0 && counts.learned === counts.total
 
+  // Enter и пробел работают так же, как нажатие.
+  function handleKeyDown(e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return
+    e.preventDefault()
+    onOpen(deck.id)
+  }
+
   return (
-    <Card className={`text-on-surface ${isDone ? 'bg-primary-container' : 'bg-surface-container'}`}>
+    <Card
+      role="button"
+      tabIndex={0}
+      aria-label={`Подборка ${deck.name}`}
+      aria-pressed={isActive}
+      onClick={() => onOpen(deck.id)}
+      onKeyDown={handleKeyDown}
+      className={`cursor-pointer text-on-surface outline-offset-2 outline-primary-strong focus-visible:outline-2 ${
+        isDone ? 'bg-primary-container' : 'bg-surface-container hover:bg-secondary-container'
+      } ${isActive ? 'outline-2' : ''}`}
+    >
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center gap-2 text-title wrap-anywhere">
           {deck.name}
@@ -36,28 +50,6 @@ function DeckCard({ deck, cards, counts, isActive, canDelete, onSelect, onRename
             ))}
           </div>
         )}
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            disabled={isActive}
-            onClick={() => onSelect(deck.id)}
-            className="h-auto min-h-11 flex-1 bg-primary-strong px-3 text-label text-surface-container hover:bg-primary-strong/90"
-          >
-            {isActive ? 'Выбрана' : 'Выбрать'}
-          </Button>
-          <Button type="button" variant="outline" onClick={() => onRename(deck)} className={SMALL_BUTTON}>
-            Переименовать
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={!canDelete}
-            onClick={() => onDelete(deck)}
-            className={SMALL_BUTTON}
-          >
-            Удалить
-          </Button>
-        </div>
       </CardContent>
     </Card>
   )

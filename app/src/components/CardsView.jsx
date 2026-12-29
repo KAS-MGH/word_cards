@@ -21,10 +21,11 @@ function hiddenNote(card, activeTag, query) {
 }
 
 // Раздел «Карточки»: слова активной подборки, поиск, теги, добавление, изменение, удаление.
-function CardsView({ cards, activeTag, lastLang, onAdd, onUpdate, onDelete, onSelectTag }) {
+function CardsView({ cards, activeTag, lastLang, startAdding, onAdd, onUpdate, onDelete, onSelectTag }) {
   const [query, setQuery] = useState('')
   // Какое окно открыто: { type: 'add' | 'edit' | 'delete', card }.
-  const [dialog, setDialog] = useState(null)
+  // Из панели подборки раздел открывается сразу с окном добавления.
+  const [dialog, setDialog] = useState(startAdding ? { type: 'add', card: null } : null)
   // Id слова, которое только что добавили (для подсказки, если его не видно).
   const [addedId, setAddedId] = useState(null)
 
