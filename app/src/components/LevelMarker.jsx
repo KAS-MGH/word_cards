@@ -14,9 +14,10 @@ function partPath(partIndex) {
 const PARTS = [0, 1, 2, 3, 4]
 
 // Метка уровня слова: круг из пяти частей, закрашено столько частей, каков уровень (0–5).
-function LevelMarker({ level, size = 28 }) {
+// word — слово для подсказки (необязательно).
+function LevelMarker({ level, size = 28, word }) {
   const safeLevel = Math.max(0, Math.min(5, Number(level) || 0))
-  const label = `Уровень ${safeLevel} из 5`
+  const label = `${word ? `${word}: ` : ''}Уровень ${safeLevel} из 5`
 
   return (
     <span

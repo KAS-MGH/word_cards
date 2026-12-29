@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import DeckCard from './DeckCard.jsx'
+import Legend from './Legend.jsx'
 import DeckDialog from './DeckDialog.jsx'
 import DeckDeleteDialog from './DeckDeleteDialog.jsx'
 import { countProgress } from '@/lib/decks.js'
@@ -41,11 +42,13 @@ function DecksView({ decks, cards, activeDeckId, onSelect, onCreate, onRename, o
       >
         Новая подборка
       </Button>
+      <Legend />
       <ul className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
         {decks.map((deck) => (
           <li key={deck.id}>
             <DeckCard
               deck={deck}
+              cards={cards.filter((card) => card.deck === deck.id)}
               counts={countProgress(cards, deck.id)}
               isActive={deck.id === activeDeckId}
               canDelete={decks.length > 1}

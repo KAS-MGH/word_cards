@@ -1,15 +1,18 @@
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import DeckProgress from './DeckProgress.jsx'
+import LevelMarker from './LevelMarker.jsx'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { plural } from '@/lib/decks.js'
 
 const SMALL_BUTTON = 'h-auto min-h-11 flex-1 border-outline bg-surface-container px-3 text-label text-on-surface hover:bg-secondary-container'
 
-// Карточка подборки: название, прогресс и кнопки действий.
-function DeckCard({ deck, counts, isActive, canDelete, onSelect, onRename, onDelete }) {
+// Карточка подборки: название, прогресс, маркеры слов и кнопки действий.
+function DeckCard({ deck, cards, counts, isActive, canDelete, onSelect, onRename, onDelete }) {
+  const isDone = counts.total > 0 && counts.learned === counts.total
+
   return (
-    <Card className="bg-surface-container text-on-surface">
+    <Card className={`text-on-surface ${isDone ? 'bg-primary-container' : 'bg-surface-container'}`}>
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center gap-2 text-title wrap-anywhere">
           {deck.name}
@@ -23,6 +26,16 @@ function DeckCard({ deck, counts, isActive, canDelete, onSelect, onRename, onDel
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
         <DeckProgress name={deck.name} counts={counts} />
+        {isDone && (
+          <Badge className="bg-primary-strong text-surface-container text-label-sm">✓ Всё выучено</Badge>
+        )}
+        {cards.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {cards.map((card) => (
+              <LevelMarker key={card.id} level={card.box} size={18} word={card.word} />
+            ))}
+          </div>
+        )}
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"
