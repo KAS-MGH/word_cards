@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import TagBar from './TagBar.jsx'
 import TrainCard from './TrainCard.jsx'
@@ -29,6 +29,7 @@ function TrainView({ cards, deck, activeTag, reverse, onAnswer, onToggleReverse,
   const [pending, setPending] = useState(null)
   // Слова подборки, которые сессия уже учла.
   const [knownIds, setKnownIds] = useState(() => cards.map((item) => item.id))
+  const cardRef = useRef(null)
 
   // Слова добавили или удалили в другой вкладке — подгоняем очередь.
   if (knownIds.length !== cards.length || cards.some((item) => !knownIds.includes(item.id))) {
@@ -58,6 +59,12 @@ function TrainView({ cards, deck, activeTag, reverse, onAnswer, onToggleReverse,
   function flip() {
     if (animating) return
     setFlippedId(flipped ? null : card.id)
+  }
+
+  // Переворачивает кнопкой «Показать»: она исчезает, поэтому выделение переходит на карточку.
+  function show() {
+    flip()
+    cardRef.current.focus({ preventScroll: true })
   }
 
   // Принимает ответ: меняет слово (в повторе — только историю) и двигает очередь.
@@ -138,11 +145,12 @@ function TrainView({ cards, deck, activeTag, reverse, onAnswer, onToggleReverse,
             flipped={flipped}
             levelChange={animating ? pending : null}
             onFlip={flip}
+            cardRef={cardRef}
           />
           {!flipped && (
             <Button
               type="button"
-              onClick={flip}
+              onClick={show}
               className="h-auto min-h-11 w-full bg-primary-strong px-4 text-body font-semibold text-on-primary hover:bg-primary-strong/90"
             >
               Показать

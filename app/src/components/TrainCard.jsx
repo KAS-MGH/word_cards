@@ -9,7 +9,7 @@ import { NO_VOICE_TEXT, speak } from '@/lib/speech.js'
 
 // Карточка тренировки: одна сторона. Пример, заметка и озвучка — только рядом со словом.
 // levelChange — смена уровня после ответа ({ from, to }), пока играет анимация.
-function TrainCard({ card, reverse, flipped, levelChange, onFlip }) {
+function TrainCard({ card, reverse, flipped, levelChange, onFlip, cardRef }) {
   // Сообщение «нет голоса»; пропадает через 3 секунды.
   const [voiceMessage, setVoiceMessage] = useState('')
   const wordVisible = reverse ? flipped : !flipped
@@ -36,6 +36,7 @@ function TrainCard({ card, reverse, flipped, levelChange, onFlip }) {
         </p>
       )}
       <button
+        ref={cardRef}
         type="button"
         onClick={onFlip}
         aria-live="polite"
