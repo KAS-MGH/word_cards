@@ -80,6 +80,8 @@ function WordDialog({ card, deckCards, defaultLang, onSave, onClose }) {
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         showCloseButton={false}
+        // Нажатие мимо окна не закрывает его, чтобы не пропало набранное.
+        onInteractOutside={(e) => e.preventDefault()}
         className="max-h-[90dvh] overflow-y-auto bg-surface-container text-on-surface sm:max-w-lg"
       >
         <DialogHeader>

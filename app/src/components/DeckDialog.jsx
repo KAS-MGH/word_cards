@@ -27,7 +27,12 @@ function DeckDialog({ deck, decks, onSave, onClose }) {
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent showCloseButton={false} className="bg-surface-container text-on-surface">
+      <DialogContent
+        showCloseButton={false}
+        // Нажатие мимо окна не закрывает его, чтобы не пропало набранное.
+        onInteractOutside={(e) => e.preventDefault()}
+        className="bg-surface-container text-on-surface"
+      >
         <DialogHeader>
           <DialogTitle className="text-title">{title}</DialogTitle>
           <DialogDescription className="sr-only">Название подборки до 30 символов</DialogDescription>
