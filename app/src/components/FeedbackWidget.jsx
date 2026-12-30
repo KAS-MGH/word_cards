@@ -25,7 +25,7 @@ function FeedbackWidget() {
 
   return (
     <>
-      {/* До 660px кнопка в нижнем меню, 660–767px — над меню, от 768px — в углу. */}
+      {/* До 660px кнопка в нижнем меню, 660–767px — над меню, от 768px — в углу, над «О проекте». */}
       <Button
         ref={toggleRef}
         type="button"
@@ -34,7 +34,7 @@ function FeedbackWidget() {
         title="Обратная связь"
         aria-expanded={isOpen}
         aria-controls="feedback"
-        className="fixed right-2 bottom-2.5 z-20 size-14 rounded-full bg-primary-strong text-on-primary shadow-level3 hover:bg-primary-strong/90 max-[360px]:right-1 max-[360px]:bottom-3.5 max-[360px]:size-12 min-[660px]:max-md:right-4 min-[660px]:max-md:bottom-26 md:right-6 md:bottom-6"
+        className="fixed right-2 bottom-2.5 z-20 size-14 rounded-full bg-primary-strong text-on-primary shadow-level3 hover:bg-primary-strong/90 max-[360px]:right-1 max-[360px]:bottom-3.5 max-[360px]:size-12 min-[660px]:max-md:right-4 min-[660px]:max-md:bottom-26 md:right-6 md:bottom-24"
       >
         <svg
           viewBox="0 0 24 24"
@@ -54,7 +54,7 @@ function FeedbackWidget() {
         role="dialog"
         aria-labelledby="feedback-title"
         hidden={!isOpen}
-        className="fixed inset-x-2 bottom-26 z-20 flex max-h-[calc(100dvh-112px)] flex-col overflow-hidden rounded-md border border-outline bg-surface-container text-on-surface shadow-level3 min-[660px]:max-md:bottom-42 min-[660px]:max-md:max-h-[calc(100dvh-176px)] md:right-6 md:bottom-22 md:left-auto md:max-h-[calc(100dvh-96px)] md:w-90"
+        className="fixed inset-x-2 bottom-26 z-20 flex max-h-[calc(100dvh-112px)] flex-col overflow-hidden rounded-md border border-outline bg-surface-container text-on-surface shadow-level3 min-[660px]:max-md:bottom-42 min-[660px]:max-md:max-h-[calc(100dvh-176px)] md:right-6 md:bottom-40 md:left-auto md:max-h-[calc(100dvh-176px)] md:w-90"
       >
         <div className="flex items-center gap-1 py-1 pr-1 pl-3">
           <h2 id="feedback-title" className="min-w-0 flex-1 text-title font-semibold">Обратная связь</h2>

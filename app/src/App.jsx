@@ -132,7 +132,7 @@ function App() {
       <NavMenu activeTab={settings.tab} onChange={changeTab} />
       {/* Тренировка по центру и не шире 720px; подборки и слова — на всю ширину рядом с меню. */}
       <main
-        className={`mx-auto w-full min-w-0 flex-1 p-4 pb-24 min-[660px]:max-md:pr-22 md:px-6 lg:px-8 ${
+        className={`mx-auto flex w-full min-w-0 flex-1 flex-col p-4 pb-28 md:pb-4 min-[660px]:max-md:pr-22 md:px-6 lg:px-8 ${
           settings.tab === 'train' ? 'max-w-180' : ''
         } ${settings.tab === 'decks' && isPanelOpen ? 'max-md:pb-[calc(50vh+112px)]' : ''}`}
       >
@@ -182,7 +182,10 @@ function App() {
             onSelectTag={selectTag}
           />
         )}
-        <AboutBlock />
+        {/* Прижимает «О проекте» к низу страницы, когда содержимого мало. */}
+        <div className="mt-auto pt-8">
+          <AboutBlock />
+        </div>
       </main>
       <FeedbackWidget />
     </div>
