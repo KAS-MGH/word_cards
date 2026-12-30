@@ -54,7 +54,7 @@ function TrainSummary({ stats, cards, deck, hardCards, onRepeat, onNew }) {
         <Button
           type="button"
           onClick={onNew}
-          className="h-auto min-h-11 flex-1 bg-primary-strong px-4 text-body font-semibold text-surface-container hover:bg-primary-strong/90"
+          className="h-auto min-h-11 flex-1 bg-primary-strong px-4 text-body font-semibold text-on-primary hover:bg-primary-strong/90"
         >
           Новая сессия
         </Button>

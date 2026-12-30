@@ -114,7 +114,7 @@ function TrainView({ cards, deck, activeTag, reverse, onAnswer, onToggleReverse,
           <Button
             type="button"
             onClick={() => startNew(true)}
-            className="h-auto min-h-11 w-full bg-primary-strong px-4 text-body font-semibold text-surface-container hover:bg-primary-strong/90"
+            className="h-auto min-h-11 w-full bg-primary-strong px-4 text-body font-semibold text-on-primary hover:bg-primary-strong/90"
           >
             Тренировать всё равно
           </Button>
@@ -143,7 +143,7 @@ function TrainView({ cards, deck, activeTag, reverse, onAnswer, onToggleReverse,
             <Button
               type="button"
               onClick={flip}
-              className="h-auto min-h-11 w-full bg-primary-strong px-4 text-body font-semibold text-surface-container hover:bg-primary-strong/90"
+              className="h-auto min-h-11 w-full bg-primary-strong px-4 text-body font-semibold text-on-primary hover:bg-primary-strong/90"
             >
               Показать
             </Button>
@@ -163,7 +163,7 @@ function TrainView({ cards, deck, activeTag, reverse, onAnswer, onToggleReverse,
                 type="button"
                 onClick={() => answer(true)}
                 disabled={animating}
-                className="h-auto min-h-11 flex-1 bg-primary-strong px-4 text-body font-semibold text-surface-container hover:bg-primary-strong/90"
+                className="h-auto min-h-11 flex-1 bg-primary-strong px-4 text-body font-semibold text-on-primary hover:bg-primary-strong/90"
               >
                 Знаю
               </Button>

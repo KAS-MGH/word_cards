@@ -16,7 +16,7 @@ function Field({ id, label, error, children }) {
       <Label htmlFor={id} className="text-label">{label}</Label>
       {children}
       {error && (
-        <p id={`${id}-error`} role="alert" className="text-label text-destructive">{error}</p>
+        <p id={`${id}-error`} role="alert" className="text-label text-error">{error}</p>
       )}
     </div>
   )
@@ -198,7 +198,7 @@ function WordDialog({ card, deckCards, defaultLang, onSave, onClose }) {
             </Button>
             <Button
               type="submit"
-              className="h-auto min-h-11 flex-1 bg-primary-strong text-label text-surface-container hover:bg-primary-strong/90"
+              className="h-auto min-h-11 flex-1 bg-primary-strong text-label text-on-primary hover:bg-primary-strong/90"
             >
               {card ? 'Сохранить' : 'Добавить'}
             </Button>

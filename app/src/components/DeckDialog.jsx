@@ -45,7 +45,7 @@ function DeckDialog({ deck, decks, onSave, onClose }) {
               className="h-11 border-outline bg-surface-container px-3 text-body text-on-surface"
             />
             {error && (
-              <p id="deck-name-error" role="alert" className="text-label text-destructive">{error}</p>
+              <p id="deck-name-error" role="alert" className="text-label text-error">{error}</p>
             )}
           </div>
           <div className="flex gap-2">
@@ -59,7 +59,7 @@ function DeckDialog({ deck, decks, onSave, onClose }) {
             </Button>
             <Button
               type="submit"
-              className="h-auto min-h-11 flex-1 bg-primary-strong text-label text-surface-container hover:bg-primary-strong/90"
+              className="h-auto min-h-11 flex-1 bg-primary-strong text-label text-on-primary hover:bg-primary-strong/90"
             >
               {deck ? 'Сохранить' : 'Создать'}
             </Button>

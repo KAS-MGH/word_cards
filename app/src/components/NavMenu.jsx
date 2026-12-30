@@ -22,7 +22,7 @@ function NavMenu({ activeTab, onChange }) {
           aria-current={activeTab === item.id ? 'page' : undefined}
           className={`h-auto min-h-13 flex-1 flex-col gap-0 px-0 py-2 font-normal whitespace-normal md:min-h-11 md:flex-none lg:px-2 ${
             activeTab === item.id
-              ? 'bg-primary-strong font-semibold text-surface-container hover:bg-primary-strong'
+              ? 'bg-primary-strong font-semibold text-on-primary hover:bg-primary-strong'
               : 'bg-secondary-container text-on-secondary-container hover:bg-outline-variant'
           }`}
         >

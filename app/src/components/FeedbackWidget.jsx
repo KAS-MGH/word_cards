@@ -34,7 +34,7 @@ function FeedbackWidget() {
         title="Обратная связь"
         aria-expanded={isOpen}
         aria-controls="feedback"
-        className="fixed right-2 bottom-2.5 z-20 size-14 rounded-full bg-primary-strong text-surface-container shadow-level3 hover:bg-primary-strong/90 max-[360px]:right-1 max-[360px]:bottom-3.5 max-[360px]:size-12 min-[660px]:max-md:right-4 min-[660px]:max-md:bottom-26 md:right-6 md:bottom-6"
+        className="fixed right-2 bottom-2.5 z-20 size-14 rounded-full bg-primary-strong text-on-primary shadow-level3 hover:bg-primary-strong/90 max-[360px]:right-1 max-[360px]:bottom-3.5 max-[360px]:size-12 min-[660px]:max-md:right-4 min-[660px]:max-md:bottom-26 md:right-6 md:bottom-6"
       >
         <svg
           viewBox="0 0 24 24"

@@ -16,7 +16,7 @@ function TagBar({ tags, activeTag, onSelect }) {
             onClick={() => onSelect(tag)}
             className={`h-auto min-h-11 min-w-11 px-3 text-label ${
               isActive
-                ? 'bg-primary-strong text-surface-container hover:bg-primary-strong'
+                ? 'bg-primary-strong text-on-primary hover:bg-primary-strong'
                 : 'bg-secondary-container text-on-secondary-container hover:bg-outline-variant'
             }`}
           >

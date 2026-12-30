@@ -18,7 +18,7 @@ function AboutBlock() {
         href="https://github.com/KAS-MGH/word_cards"
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex min-h-11 items-center rounded-xs text-label font-semibold text-primary-strong underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="inline-flex min-h-11 items-center rounded-xs text-label font-semibold text-link underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         Репозиторий на GitHub
       </a>

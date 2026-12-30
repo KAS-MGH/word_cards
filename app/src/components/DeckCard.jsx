@@ -31,7 +31,7 @@ function DeckCard({ deck, cards, counts, isActive, onOpen }) {
         <CardTitle className="flex flex-wrap items-center gap-2 text-title wrap-anywhere">
           {deck.name}
           {isActive && (
-            <Badge className="bg-primary-strong text-surface-container text-label-sm">Активная</Badge>
+            <Badge className="bg-primary-strong text-on-primary text-label-sm">Активная</Badge>
           )}
           <Badge className="bg-secondary-container text-on-secondary-container text-label-sm">
             {counts.total} {plural(counts.total, 'карточка', 'карточки', 'карточек')}
@@ -41,7 +41,7 @@ function DeckCard({ deck, cards, counts, isActive, onOpen }) {
       <CardContent className="flex flex-col gap-2">
         <DeckProgress name={deck.name} counts={counts} />
         {isDone && (
-          <Badge className="bg-primary-strong text-surface-container text-label-sm">✓ Всё выучено</Badge>
+          <Badge className="bg-primary-strong text-on-primary text-label-sm">✓ Всё выучено</Badge>
         )}
         {cards.length > 0 && (
           <div className="flex flex-wrap gap-2">

@@ -24,7 +24,7 @@ function WordDeleteDialog({ card, onConfirm, onClose }) {
           <Button
             type="button"
             onClick={() => onConfirm(card.id)}
-            className="h-auto min-h-11 flex-1 bg-destructive text-label text-white hover:bg-destructive/90"
+            className="h-auto min-h-11 flex-1 bg-destructive text-label text-on-primary hover:bg-destructive/90"
           >
             Да, удалить
           </Button>

@@ -65,7 +65,7 @@ function CardsView({ cards, activeTag, lastLang, startAdding, onAdd, onUpdate, o
       <Button
         type="button"
         onClick={() => setDialog({ type: 'add', card: null })}
-        className="h-auto min-h-11 bg-primary-strong text-label text-surface-container hover:bg-primary-strong/90"
+        className="h-auto min-h-11 bg-primary-strong text-label text-on-primary hover:bg-primary-strong/90"
       >
         Добавить слово
       </Button>

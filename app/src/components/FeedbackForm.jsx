@@ -119,7 +119,7 @@ function FeedbackForm() {
       <FeedbackPhoto photos={photos} errors={photoErrors} onPick={addPhotos} onRemove={removePhoto} />
       <Button
         type="submit"
-        className="h-auto min-h-11 shrink-0 bg-primary-strong text-label text-surface-container hover:bg-primary-strong/90"
+        className="h-auto min-h-11 shrink-0 bg-primary-strong text-label text-on-primary hover:bg-primary-strong/90"
       >
         Отправить
       </Button>
