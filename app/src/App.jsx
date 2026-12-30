@@ -130,11 +130,11 @@ function App() {
   return (
     <div className="flex min-h-screen flex-col-reverse bg-surface font-sans text-body text-on-surface md:flex-row">
       <NavMenu activeTab={settings.tab} onChange={changeTab} />
-      {/* Тренировка по центру и не шире 720px; подборки и слова — на всю ширину рядом с меню. */}
+      {/* Все разделы на всю ширину рядом с меню; узкой остаётся только тренировочная часть. */}
       <main
-        className={`mx-auto flex w-full min-w-0 flex-1 flex-col p-4 pb-28 md:pb-4 min-[660px]:max-md:pr-22 md:px-6 lg:px-8 ${
-          settings.tab === 'train' ? 'max-w-180' : ''
-        } ${settings.tab === 'decks' && isPanelOpen ? 'max-md:pb-[calc(50vh+112px)]' : ''}`}
+        className={`flex w-full min-w-0 flex-1 flex-col p-4 pb-28 md:pb-4 min-[660px]:max-md:pr-22 md:px-6 lg:px-8 ${
+          settings.tab === 'decks' && isPanelOpen ? 'max-md:pb-[calc(50vh+112px)]' : ''
+        }`}
       >
         <header className="mb-4 flex items-center gap-2">
           <h1 className="min-w-0 flex-1 text-headline font-bold wrap-anywhere">{TITLES[settings.tab]}</h1>
@@ -159,16 +159,19 @@ function App() {
           />
         )}
         {settings.tab === 'train' && (
-          <TrainView
-            key={`${activeDeck.id}|${settings.activeTag}`}
-            cards={deckCards}
-            deck={activeDeck}
-            activeTag={settings.activeTag}
-            reverse={settings.reverse}
-            onAnswer={answerCard}
-            onToggleReverse={toggleReverse}
-            onSelectTag={selectTag}
-          />
+          // Карточка и всё к ней — по центру, не шире 720px.
+          <div className="mx-auto w-full max-w-180">
+            <TrainView
+              key={`${activeDeck.id}|${settings.activeTag}`}
+              cards={deckCards}
+              deck={activeDeck}
+              activeTag={settings.activeTag}
+              reverse={settings.reverse}
+              onAnswer={answerCard}
+              onToggleReverse={toggleReverse}
+              onSelectTag={selectTag}
+            />
+          </div>
         )}
         {settings.tab === 'cards' && (
           <CardsView
