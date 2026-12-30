@@ -5,6 +5,7 @@ import DecksView from './components/DecksView.jsx'
 import TrainView from './components/TrainView.jsx'
 import CardsView from './components/CardsView.jsx'
 import SelectedDeck from './components/SelectedDeck.jsx'
+import FeedbackWidget from './components/FeedbackWidget.jsx'
 import { countProgress, findActiveDeck, makeDeckId } from './lib/decks.js'
 import { createCardRecord } from './lib/words.js'
 import { applyAnswer } from './lib/leitner.js'
@@ -120,7 +121,7 @@ function App() {
       <NavMenu activeTab={settings.tab} onChange={changeTab} />
       {/* Тренировка по центру и не шире 720px; подборки и слова — на всю ширину рядом с меню. */}
       <main
-        className={`mx-auto w-full min-w-0 flex-1 p-4 pb-24 md:px-6 md:pb-4 lg:px-8 ${
+        className={`mx-auto w-full min-w-0 flex-1 p-4 pb-24 min-[660px]:max-md:pr-22 md:px-6 lg:px-8 ${
           settings.tab === 'train' ? 'max-w-180' : ''
         } ${settings.tab === 'decks' && isPanelOpen ? 'max-md:pb-[calc(50vh+112px)]' : ''}`}
       >
@@ -169,6 +170,7 @@ function App() {
         )}
         <AboutBlock />
       </main>
+      <FeedbackWidget />
     </div>
   )
 }

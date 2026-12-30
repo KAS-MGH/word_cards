@@ -15,7 +15,7 @@ function DeckPanel({ deck, cards, counts, canDelete, onClose, onAddWord, onStart
   return (
     <aside
       aria-label="Панель подборки"
-      className="flex flex-col gap-2 overflow-y-auto rounded-xl border border-outline bg-surface-container p-4 text-on-surface shadow-level1 wrap-anywhere *:shrink-0 max-md:fixed max-md:inset-x-2 max-md:bottom-26 max-md:z-9 max-md:max-h-[50vh] max-md:[@media(max-height:500px)]:max-h-[calc(100dvh-112px)] md:sticky md:top-4 md:max-h-[calc(100dvh-32px)]"
+      className="flex flex-col gap-2 overflow-y-auto rounded-xl border border-outline bg-surface-container p-4 text-on-surface shadow-level1 wrap-anywhere *:shrink-0 max-md:fixed max-md:inset-x-2 max-md:bottom-26 min-[660px]:max-md:right-22 max-md:z-9 max-md:max-h-[50vh] max-md:[@media(max-height:500px)]:max-h-[calc(100dvh-112px)] md:sticky md:top-4 md:max-h-[calc(100dvh-112px)]"
     >
       {/* Шапка закреплена: название и «✕» не уезжают при прокрутке. */}
       <div className="sticky -top-4 z-1 -mx-4 -mt-4 flex items-start gap-2 bg-surface-container px-4 pt-4 pb-2">

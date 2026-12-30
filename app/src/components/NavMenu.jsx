@@ -12,7 +12,7 @@ function NavMenu({ activeTab, onChange }) {
   return (
     <nav
       aria-label="Разделы"
-      className="fixed inset-x-0 bottom-0 z-10 flex gap-2 border-t border-outline-variant bg-surface-container p-2 md:sticky md:top-0 md:inset-x-auto md:bottom-auto md:min-h-screen md:w-24 md:flex-none lg:w-32 md:flex-col md:self-start md:border-t-0 md:border-r"
+      className="fixed inset-x-0 bottom-0 z-10 flex gap-2 border-t border-outline-variant bg-surface-container p-2 max-[660px]:pr-18 max-[360px]:pr-14 md:sticky md:pr-2 md:top-0 md:inset-x-auto md:bottom-auto md:min-h-screen md:w-24 md:flex-none lg:w-32 md:flex-col md:self-start md:border-t-0 md:border-r"
     >
       {ITEMS.map((item) => (
         <Button
