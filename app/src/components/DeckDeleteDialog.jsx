@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { plural } from '@/lib/decks.js'
 
 // Окно подтверждения удаления подборки вместе с её карточками.
 function DeckDeleteDialog({ deck, cardCount, onConfirm, onClose }) {
@@ -8,7 +9,7 @@ function DeckDeleteDialog({ deck, cardCount, onConfirm, onClose }) {
       <DialogContent showCloseButton={false} className="bg-surface-container text-on-surface">
         <DialogHeader>
           <DialogTitle className="text-title wrap-anywhere">
-            Удалить подборку и {cardCount} карточек?
+            Удалить подборку и {cardCount} {plural(cardCount, 'карточку', 'карточки', 'карточек')}?
           </DialogTitle>
           <DialogDescription className="text-label text-on-surface-variant wrap-anywhere">
             Подборка «{deck.name}» будет удалена. Это нельзя отменить.
