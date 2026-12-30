@@ -5,12 +5,12 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { deckNameError } from '@/lib/decks.js'
 
-// Окно «Новая подборка» или «Переименовать» (если передана deck).
+// Окно «Создать подборку» или «Переименовать» (если передана deck).
 function DeckDialog({ deck, decks, onSave, onClose }) {
   const [name, setName] = useState(deck ? deck.name : '')
   const [error, setError] = useState('')
   const inputRef = useRef(null)
-  const title = deck ? 'Переименовать подборку' : 'Новая подборка'
+  const title = deck ? 'Переименовать подборку' : 'Создать подборку'
 
   // Проверяет название; при ошибке показывает её и ставит курсор в поле.
   function handleSubmit(e) {

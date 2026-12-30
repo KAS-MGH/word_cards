@@ -55,7 +55,7 @@ function DecksView({
         size="xl"
         onClick={() => setDialog({ type: 'create', deck: null })}
       >
-        Новая подборка
+        Создать подборку
       </Button>
       <Legend />
       {/* Открытая панель: на компьютере — колонка справа, на телефоне — поверх низа экрана. */}
