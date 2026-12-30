@@ -67,6 +67,22 @@ export function fieldError(name, value) {
   return RULES[name](value.trim())
 }
 
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024
+
+// Проверяет файл: возвращает текст ошибки или пустую строку, если это фото jpg или png до 5 МБ.
+export function photoError(file) {
+  const isPhotoName = /\.(jpe?g|png)$/i.test(file.name)
+  const isPhotoType = file.type === '' || file.type === 'image/jpeg' || file.type === 'image/png'
+  if (!isPhotoName || !isPhotoType) return 'Только фото jpg или png'
+  if (file.size > MAX_PHOTO_BYTES) return 'Фото не больше 5 МБ'
+  return ''
+}
+
+// Признак фото, по которому отличаем один выбранный файл от другого.
+export function photoKey(file) {
+  return `${file.name}|${file.size}|${file.lastModified}`
+}
+
 // Раскладывает цифры после +7 по шаблону +7 (XXX) XXX XX XX.
 function formatKazakhPhone(rest) {
   let text = '+7'

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import FeedbackField from './FeedbackField.jsx'
-import { FIELD_NAMES, fieldError, hasNonLatin, maskPhoneField } from '@/lib/feedback.js'
+import FeedbackPhoto from './FeedbackPhoto.jsx'
+import { FIELD_NAMES, fieldError, hasNonLatin, maskPhoneField, photoError, photoKey } from '@/lib/feedback.js'
 
 const EMPTY = { name: '', contact: '', phone: '', message: '' }
 
@@ -11,6 +12,9 @@ function FeedbackForm() {
   // Тексты ошибок по именам полей.
   const [errors, setErrors] = useState({})
   const [isSent, setSent] = useState(false)
+  // Выбранные фото и ошибки выбора; фото никуда не отправляются и не сохраняются.
+  const [photos, setPhotos] = useState([])
+  const [photoErrors, setPhotoErrors] = useState([])
   const noteRef = useRef(null)
 
   // «Спасибо» может оказаться ниже видимой части окна: докручиваем до него.
@@ -33,6 +37,20 @@ function FeedbackForm() {
     setField('phone', maskPhoneField(e.target, isDeleting))
   }
 
+  // Добавляет подходящие фото к выбранным (без повторов), по неподходящим показывает ошибки.
+  function addPhotos(files) {
+    const fresh = files.filter((file) => !photoError(file) && !photos.some((photo) => photoKey(photo) === photoKey(file)))
+    setPhotos([...photos, ...fresh])
+    setPhotoErrors([...new Set(files.map(photoError).filter(Boolean))])
+    setSent(false)
+  }
+
+  // Убирает одно фото и ошибки под кнопкой.
+  function removePhoto(key) {
+    setPhotos(photos.filter((photo) => photoKey(photo) !== key))
+    setPhotoErrors([])
+  }
+
   // При ошибках показывает все и ставит курсор в первую, иначе — «Спасибо» и пустые поля.
   function handleSubmit(e) {
     e.preventDefault()
@@ -49,6 +67,8 @@ function FeedbackForm() {
     }
     setValues(EMPTY)
     setErrors({})
+    setPhotos([])
+    setPhotoErrors([])
     setSent(true)
   }
 
@@ -96,6 +116,7 @@ function FeedbackForm() {
         maxLength={1000}
         multiline
       />
+      <FeedbackPhoto photos={photos} errors={photoErrors} onPick={addPhotos} onRemove={removePhoto} />
       <Button
         type="submit"
         className="h-auto min-h-11 shrink-0 bg-primary-strong text-label text-surface-container hover:bg-primary-strong/90"
