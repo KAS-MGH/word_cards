@@ -39,6 +39,7 @@ function DeckDialog({ deck, decks, onSave, onClose }) {
               id="deck-name"
               ref={inputRef}
               value={name}
+              autoComplete="off"
               onChange={(e) => setName(e.target.value)}
               aria-invalid={error !== ''}
               aria-describedby={error ? 'deck-name-error' : undefined}
