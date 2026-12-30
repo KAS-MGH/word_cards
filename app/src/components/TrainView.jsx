@@ -1,12 +1,20 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import TagBar from './TagBar.jsx'
 import TrainCard from './TrainCard.jsx'
 import MiniMap from './MiniMap.jsx'
 import Legend from './Legend.jsx'
 import TrainSummary from './TrainSummary.jsx'
-import { answerSession, buildQueue, newSession, syncSession } from '@/lib/leitner.js'
+import { answerSession, applyAnswer, buildQueue, newSession, syncSession } from '@/lib/leitner.js'
 import { allTags } from '@/lib/words.js'
+
+// Сколько длится пауза с анимацией уровня перед следующей карточкой, мс.
+const LEVEL_PAUSE = 1000
+
+// Проверяет, просит ли система убрать анимацию.
+function reducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
 
 // Раздел «Тренировка»: очередь сессии, карточка, ответы «Знаю» / «Не знаю», направление.
 function TrainView({ cards, deck, activeTag, reverse, onAnswer, onToggleReverse, onSelectTag }) {
@@ -17,6 +25,8 @@ function TrainView({ cards, deck, activeTag, reverse, onAnswer, onToggleReverse,
   const [session, setSession] = useState(() => newSession(buildQueue(cards, currentTag, false)))
   // Id карточки, у которой показана обратная сторона (null — лицом).
   const [flippedId, setFlippedId] = useState(null)
+  // Ответ, после которого играет анимация уровня: { id, known, from, to } (null — анимации нет).
+  const [pending, setPending] = useState(null)
   // Слова подборки, которые сессия уже учла.
   const [knownIds, setKnownIds] = useState(() => cards.map((item) => item.id))
 
@@ -30,15 +40,37 @@ function TrainView({ cards, deck, activeTag, reverse, onAnswer, onToggleReverse,
   const card = queue.length > 0 ? cards.find((item) => item.id === queue[0]) : null
   const hardCards = failed.map((id) => cards.find((item) => item.id === id)).filter(Boolean)
   const flipped = Boolean(card) && card.id === flippedId
+  // Отвеченное слово могли удалить в другой вкладке — тогда анимации уже нет.
+  const animating = Boolean(card) && pending?.id === card.id
+
+  // После паузы переходим к следующей карточке.
+  useEffect(() => {
+    if (!pending) return undefined
+    const timer = setTimeout(() => {
+      setSession((current) => (current.queue[0] === pending.id ? answerSession(current, pending.known) : current))
+      setFlippedId(null)
+      setPending(null)
+    }, LEVEL_PAUSE)
+    return () => clearTimeout(timer)
+  }, [pending])
 
   // Переворачивает карточку.
   function flip() {
+    if (animating) return
     setFlippedId(flipped ? null : card.id)
   }
 
   // Принимает ответ: меняет слово (в повторе — только историю) и двигает очередь.
+  // Если уровень изменился, очередь двигается после анимации.
   function answer(known) {
-    onAnswer(card.id, known, failed.includes(card.id), repeat)
+    if (animating) return
+    const wasFailed = failed.includes(card.id)
+    const nextBox = applyAnswer(card, known, wasFailed, repeat).box
+    onAnswer(card.id, known, wasFailed, repeat)
+    if (nextBox !== card.box && !reducedMotion()) {
+      setPending({ id: card.id, known, from: card.box, to: nextBox })
+      return
+    }
     setSession(answerSession(session, known))
     setFlippedId(null)
   }
@@ -67,6 +99,7 @@ function TrainView({ cards, deck, activeTag, reverse, onAnswer, onToggleReverse,
         type="button"
         variant="outline"
         onClick={toggleDirection}
+        disabled={animating}
         className="h-auto min-h-11 w-full border-outline-variant bg-secondary-container px-4 text-body font-semibold text-on-secondary-container hover:bg-outline-variant"
       >
         {reverse ? 'Перевод → слово' : 'Слово → перевод'}
@@ -99,7 +132,13 @@ function TrainView({ cards, deck, activeTag, reverse, onAnswer, onToggleReverse,
       )}
       {card && (
         <>
-          <TrainCard card={card} reverse={reverse} flipped={flipped} onFlip={flip} />
+          <TrainCard
+            card={card}
+            reverse={reverse}
+            flipped={flipped}
+            levelChange={animating ? pending : null}
+            onFlip={flip}
+          />
           {!flipped && (
             <Button
               type="button"
@@ -115,6 +154,7 @@ function TrainView({ cards, deck, activeTag, reverse, onAnswer, onToggleReverse,
                 type="button"
                 variant="outline"
                 onClick={() => answer(false)}
+                disabled={animating}
                 className="h-auto min-h-11 flex-1 border-outline bg-secondary-container px-4 text-body font-semibold text-on-secondary-container hover:bg-outline-variant"
               >
                 Не знаю
@@ -122,6 +162,7 @@ function TrainView({ cards, deck, activeTag, reverse, onAnswer, onToggleReverse,
               <Button
                 type="button"
                 onClick={() => answer(true)}
+                disabled={animating}
                 className="h-auto min-h-11 flex-1 bg-primary-strong px-4 text-body font-semibold text-surface-container hover:bg-primary-strong/90"
               >
                 Знаю

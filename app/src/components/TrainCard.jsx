@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import LevelMarker from './LevelMarker.jsx'
+import LevelChange from './LevelChange.jsx'
 import ExampleText from './ExampleText.jsx'
 import { POS, accentLabel, labelOf } from '@/lib/words.js'
 import { NO_VOICE_TEXT, speak } from '@/lib/speech.js'
 
 // Карточка тренировки: одна сторона. Пример, заметка и озвучка — только рядом со словом.
-function TrainCard({ card, reverse, flipped, onFlip }) {
+// levelChange — смена уровня после ответа ({ from, to }), пока играет анимация.
+function TrainCard({ card, reverse, flipped, levelChange, onFlip }) {
   // Сообщение «нет голоса»; пропадает через 3 секунды.
   const [voiceMessage, setVoiceMessage] = useState('')
   const wordVisible = reverse ? flipped : !flipped
@@ -41,9 +43,13 @@ function TrainCard({ card, reverse, flipped, onFlip }) {
           flipped ? 'bg-secondary-container text-on-secondary-container' : 'bg-surface-container'
         }`}
       >
-        {wordVisible && (
+        {(wordVisible || levelChange) && (
           <span className="absolute top-2 left-2 leading-none">
-            <LevelMarker level={card.box} size={32} />
+            {levelChange ? (
+              <LevelChange from={levelChange.from} to={levelChange.to} size={32} />
+            ) : (
+              <LevelMarker level={card.box} size={32} />
+            )}
           </span>
         )}
         <span className="text-label text-on-surface-variant">{label}</span>

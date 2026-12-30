@@ -34,7 +34,9 @@ function LevelMarker({ level, size = 28, word }) {
             d={partPath(part)}
             strokeWidth="1"
             strokeLinejoin="round"
-            className={part < safeLevel ? 'fill-primary-strong stroke-primary-strong' : 'fill-surface-container stroke-outline'}
+            className={`transition-colors duration-200 motion-reduce:transition-none ${
+              part < safeLevel ? 'fill-primary-strong stroke-primary-strong' : 'fill-surface-container stroke-outline'
+            }`}
           />
         ))}
       </svg>
