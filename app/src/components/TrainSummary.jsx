@@ -40,7 +40,7 @@ function TrainSummary({ stats, cards, deck, hardCards, onRepeat, onNew }) {
           </ul>
         </>
       )}
-      <div className="mt-4 flex gap-2">
+      <div className="mt-4 flex flex-wrap gap-2">
         {hardCards.length > 0 && (
           <Button
             type="button"
