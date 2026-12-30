@@ -5,6 +5,19 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Word cards на React</title>
+    <!-- Тёмный фон включается до загрузки страницы, чтобы при F5 не мелькал светлый. -->
+    <style>
+      html.dark { background-color: #16121F; color-scheme: dark; }
+    </style>
+    <script>
+      try {
+        if (JSON.parse(localStorage.getItem('wordcards.settings.v1')).theme === 'dark') {
+          document.documentElement.classList.add('dark')
+        }
+      } catch {
+        // Настроек нет или они повреждены — остаётся светлый фон.
+      }
+    </script>
   </head>
   <body class="min-h-screen bg-surface font-sans text-body text-on-surface">
     <div id="root"></div>

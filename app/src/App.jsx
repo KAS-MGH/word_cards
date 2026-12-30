@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import NavMenu from './components/NavMenu.jsx'
 import AboutBlock from './components/AboutBlock.jsx'
 import DecksView from './components/DecksView.jsx'
@@ -6,6 +6,7 @@ import TrainView from './components/TrainView.jsx'
 import CardsView from './components/CardsView.jsx'
 import SelectedDeck from './components/SelectedDeck.jsx'
 import FeedbackWidget from './components/FeedbackWidget.jsx'
+import ThemeToggle from './components/ThemeToggle.jsx'
 import { countProgress, findActiveDeck, makeDeckId } from './lib/decks.js'
 import { createCardRecord } from './lib/words.js'
 import { applyAnswer } from './lib/leitner.js'
@@ -26,6 +27,11 @@ function App() {
 
   useEffect(() => saveData(data), [data])
   useEffect(() => saveSettings(settings), [settings])
+
+  // Класс dark на всей странице: темнеют и окна, которые рисуются вне #root.
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('dark', settings.theme === 'dark')
+  }, [settings.theme])
 
   // Данные изменили в другой вкладке: берём свежие, чтобы не затереть их при сохранении.
   useEffect(() => {
@@ -111,6 +117,11 @@ function App() {
     setSettings({ ...settings, reverse: !settings.reverse })
   }
 
+  // Переключает светлый и тёмный фон.
+  function toggleTheme() {
+    setSettings({ ...settings, theme: settings.theme === 'dark' ? 'light' : 'dark' })
+  }
+
   // Выбирает тег-фильтр (null — «Все»).
   function selectTag(tag) {
     setSettings({ ...settings, activeTag: tag })
@@ -125,7 +136,10 @@ function App() {
           settings.tab === 'train' ? 'max-w-180' : ''
         } ${settings.tab === 'decks' && isPanelOpen ? 'max-md:pb-[calc(50vh+112px)]' : ''}`}
       >
-        <h1 className="mb-4 text-headline font-bold wrap-anywhere">{TITLES[settings.tab]}</h1>
+        <header className="mb-4 flex items-center gap-2">
+          <h1 className="min-w-0 flex-1 text-headline font-bold wrap-anywhere">{TITLES[settings.tab]}</h1>
+          <ThemeToggle theme={settings.theme} onToggle={toggleTheme} />
+        </header>
         {settings.tab !== 'decks' && (
           <SelectedDeck deck={activeDeck} counts={countProgress(data.cards, activeDeck.id)} />
         )}

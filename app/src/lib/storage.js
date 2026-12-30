@@ -87,7 +87,7 @@ export function loadData() {
 
 // Читает настройки и текущий раздел; лишнее заменяет значениями по умолчанию.
 export function loadSettings() {
-  const defaults = { reverse: false, activeTag: null, lastLang: '', activeDeck: null, tab: 'decks' }
+  const defaults = { reverse: false, activeTag: null, lastLang: '', activeDeck: null, tab: 'decks', theme: 'light' }
   try {
     const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY))
     if (saved && typeof saved === 'object') {
@@ -98,6 +98,7 @@ export function loadSettings() {
         lastLang: typeof saved.lastLang === 'string' ? saved.lastLang : '',
         activeDeck: typeof saved.activeDeck === 'string' ? saved.activeDeck : null,
         tab: TABS.includes(saved.tab) ? saved.tab : 'decks',
+        theme: saved.theme === 'dark' ? 'dark' : 'light',
       }
     }
   } catch {
