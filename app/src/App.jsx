@@ -8,7 +8,7 @@ import SelectedDeck from './components/SelectedDeck.jsx'
 import FeedbackWidget from './components/FeedbackWidget.jsx'
 import ThemeToggle from './components/ThemeToggle.jsx'
 import { countProgress, findActiveDeck, makeDeckId } from './lib/decks.js'
-import { createCardRecord } from './lib/words.js'
+import { allTags, createCardRecord } from './lib/words.js'
 import { applyAnswer } from './lib/leitner.js'
 import { KEY, loadData, loadSettings, saveData, saveSettings } from './lib/storage.js'
 
@@ -84,6 +84,11 @@ function App() {
   }
 
   const deckCards = data.cards.filter((card) => card.deck === activeDeck.id)
+
+  // Выбранного тега в подборке больше нет — забываем его, иначе он включится сам, когда появится снова.
+  if (settings.activeTag !== null && !allTags(deckCards).includes(settings.activeTag)) {
+    setSettings({ ...settings, activeTag: null })
+  }
 
   // Добавляет слово в активную подборку, запоминает язык; возвращает id новой карточки.
   function addCard(fields) {
