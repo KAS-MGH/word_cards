@@ -10,7 +10,7 @@ function TagBar({ tags, activeTag, onSelect }) {
         const isActive = tag === activeTag
         return (
           <Button
-            key={tag === null ? 'all' : tag}
+            key={tag === null ? 'reset' : `tag:${tag}`}
             type="button"
             aria-pressed={isActive}
             onClick={() => onSelect(tag)}
