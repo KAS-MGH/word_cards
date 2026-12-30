@@ -10,7 +10,15 @@ import ThemeToggle from './components/ThemeToggle.jsx'
 import { countProgress, findActiveDeck, makeDeckId } from './lib/decks.js'
 import { allTags, createCardRecord } from './lib/words.js'
 import { applyAnswer } from './lib/leitner.js'
-import { KEY, loadData, loadSettings, saveData, saveSettings } from './lib/storage.js'
+import {
+  KEY,
+  SETTINGS_KEY,
+  changedSettings,
+  loadData,
+  loadSettings,
+  saveData,
+  saveSettings,
+} from './lib/storage.js'
 
 const TITLES = { decks: 'Подборки', train: 'Тренировка', cards: 'Карточки' }
 
@@ -33,10 +41,15 @@ function App() {
     document.documentElement.classList.toggle('dark', settings.theme === 'dark')
   }, [settings.theme])
 
-  // Данные изменили в другой вкладке: берём свежие, чтобы не затереть их при сохранении.
+  // Данные или настройки изменили в другой вкладке: берём свежие, чтобы не затереть их при сохранении.
   useEffect(() => {
     function reloadData(e) {
       if (e.key === KEY || e.key === null) setData(loadData())
+      if (e.key === SETTINGS_KEY) {
+        const changed = changedSettings(e.oldValue, e.newValue)
+        // Изменился только чужой раздел — не сохраняем, иначе вкладки переписывают друг друга по кругу.
+        if (Object.keys(changed).length > 0) setSettings((current) => ({ ...current, ...changed }))
+      }
     }
     window.addEventListener('storage', reloadData)
     return () => window.removeEventListener('storage', reloadData)

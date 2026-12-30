@@ -107,6 +107,20 @@ export function loadSettings() {
   return defaults
 }
 
+// Возвращает настройки, которые изменила другая вкладка; открытый раздел у каждой вкладки свой.
+export function changedSettings(oldValue, newValue) {
+  try {
+    const before = JSON.parse(oldValue) ?? {}
+    const after = JSON.parse(newValue) ?? {}
+    const fresh = loadSettings()
+    const keys = Object.keys(fresh).filter((key) => key !== 'tab' && before[key] !== after[key])
+    return Object.fromEntries(keys.map((key) => [key, fresh[key]]))
+  } catch {
+    // Повреждено — свои настройки не меняем.
+    return {}
+  }
+}
+
 // Сохраняет данные карточек и подборок.
 export function saveData(data) {
   try {
